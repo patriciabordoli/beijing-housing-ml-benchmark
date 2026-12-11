@@ -1,21 +1,31 @@
 ---
-title: "Examen Módulo 5"
+title: "Beijing Housing Prices: a 10-Model Benchmark with Interpretability"
 author: "Patricia Bordonaba"
-date: "2023-06-15"
-output: 
+date: "2023-06-16"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
   html_document:
     toc: true
     toc_float: true
+    theme: flatly
+    code_folding: hide
 ---
 
-# Examen Módulo 5, 2023 - Patricia Bordonaba Oliver
+The goal is to predict the total price of homes in Beijing (2017) and compare ten regression models under the same cross-validation protocol, then explain the best candidates with DALEX.
 
-# 0. Carga de Librerías
+**Data:** 7,455 transactions from the public Kaggle dataset [Housing price in Beijing](https://www.kaggle.com/datasets/ruiqurm/lianjia). Save it as `data/mercado_beijing_2017.csv` (see `data/README.md`). `totalPrice` is in units of 10,000 CNY and `price` is CNY per m².
 
-```{r librerias}
+**How to run:** imputation results and trained models are cached in `data/` and `models/`. The first run computes and saves them (training every model takes a while); later runs load them from disk. Delete a cached file to recompute it.
 
+# 0. Libraries
+
+```{r libraries}
 rm(list = ls())
 suppressPackageStartupMessages({
+    library(here)
     library(tictoc)
     library(flextable)
     library(kableExtra)
@@ -28,14 +38,14 @@ suppressPackageStartupMessages({
     library(ggplot2)
     library(corrgram)
     library(randomForest)
+    library(ranger)
     library(caret)
-    library(doParallel)
     library(fastDummies)
     library(patchwork)
     library(gbm)
+    library(xgboost)
     library(car)
     library(data.table)
-    library(tidytable)
     library(tibble)
     library(DALEX)
     library(visdat)
@@ -47,1710 +57,1157 @@ suppressPackageStartupMessages({
     library(ggmap)
     library(corrplot)
     library(nortest)
-    library(tensorflow)
-    library(missForest)
-    library(h2o)
 })
+
+dir.create(here("models"), showWarnings = FALSE)
 ```
 
-# 1. Lectura de los datos
+# 1. Reading the data
 
 ```{r}
-library(readxl)
-ruta_archivo <- "./mercado_beijing_2017.csv"
-mb <- read.csv(ruta_archivo)
+mb <- read.csv(here("data", "mercado_beijing_2017.csv"))
 str(mb)
 ```
 
-Adaptamos los nombres de variables y las etiquetas de los factores:
+Rename the variables and label the factor levels:
 
 ```{r}
-mb <- mb %>% rename(Longitud = Lng,Latitud = Lat,Seguidores=followers, Dimensiones_m2=square,Habitaciones=livingRoom,Salones=drawingRoom,Cocinas=kitchen,Baños=bathRoom,Num_pisos=floor,Tipo_edificio=buildingType,Condiciones_reforma=renovationCondition,Estructura_edificio=buildingStructure,Ratio_escaleras=ladderRatio,Ascensor=elevator,Antigüedad_propietario_actual=fiveYearsProperty,Metro=subway,Precio_m2=price,Precio_Total=totalPrice)
+mb <- mb %>% rename(
+  Longitude          = Lng,
+  Latitude           = Lat,
+  Followers          = followers,
+  Area_m2            = square,
+  Bedrooms           = livingRoom,
+  Living_rooms       = drawingRoom,
+  Kitchens           = kitchen,
+  Bathrooms          = bathRoom,
+  Floors             = floor,
+  Building_type      = buildingType,
+  Renovation         = renovationCondition,
+  Building_structure = buildingStructure,
+  Ladder_ratio       = ladderRatio,
+  Elevator           = elevator,
+  Owned_under_5y     = fiveYearsProperty,
+  Subway             = subway,
+  Price_m2           = price,
+  Total_price        = totalPrice
+)
 
-
-mb$Tipo_edificio <- factor(mb$Tipo_edificio, labels = c("Torre", "Bungalow", "Mixto", "Lámina"))
-mb$Antigüedad_propietario_actual    <- factor(mb$Antigüedad_propietario_actual, labels = c("Menos de 5 años", "Más de 5 años"))
-mb$Ascensor    <- factor(mb$Ascensor, labels = c("Sí", "No"))
-mb$Metro    <- factor(mb$Metro, labels = c("Sí", "No"))
-mb$Estructura_edificio    <- factor(mb$Estructura_edificio, labels = c("desconocida", "mixta","ladrillo y madera","ladrillo y cemento","acero","acero y homigón"))
-mb$Condiciones_reforma    <- factor(mb$Condiciones_reforma, labels = c("Otros", "Áspera","Sencilla","Dura"))
+# Codes follow the dataset documentation (0 = no, 1 = yes for binary variables)
+mb$Building_type      <- factor(mb$Building_type, labels = c("Tower", "Bungalow", "Plate and tower", "Plate"))
+mb$Owned_under_5y     <- factor(mb$Owned_under_5y, levels = c(0, 1), labels = c("No", "Yes"))
+mb$Elevator           <- factor(mb$Elevator, levels = c(0, 1), labels = c("No", "Yes"))
+mb$Subway             <- factor(mb$Subway, levels = c(0, 1), labels = c("No", "Yes"))
+mb$Building_structure <- factor(mb$Building_structure, labels = c("Unknown", "Mixed", "Brick and wood", "Brick and concrete", "Steel", "Steel and concrete"))
+mb$Renovation         <- factor(mb$Renovation, labels = c("Other", "Rough", "Simplicity", "Hardcover"))
 ```
 
-Resumen sumario:
+Summary:
 
 ```{r}
 summary(mb)
 head(mb)
 ```
 
-# 2. Preprocesado
+# 2. Preprocessing
 
-## 2.1 Detección e imputación de valores ausentes
+## 2.1 Missing values
 
-### 2.1.1 Detección de valores ausentes
+### 2.1.1 Detection
 
-Revisamos si hay valores ausentes:
+Check for missing values:
 
 ```{r}
 any_na(mb)
 miss_var_summary(mb)
 ```
 
-Comprobamos si hay otros posibles valores ausentes nombrados de forma diferente a "NA":
+Check for missing values coded differently from `NA`:
 
 ```{r}
 miss_scan_count(data = mb, list("N/A", "missing", "na", " "))
 ```
 
-Tenemos 316 valores ausentes en la variable 'Tipo_edificio'. 
+There are 316 missing values, all in `Building_type`.
 
-###2.1.2 Imputación de datos ausentes
+### 2.1.2 Imputation
 
-Imputamos los datos con la librería missRanger:
-
+Impute with `missRanger` (random-forest imputation with predictive mean matching). The result is cached in `data/mb_imp.rds`.
 
 ```{r}
-imputa <- 0
+imp_path <- here("data", "mb_imp.rds")
 
-if (imputa == 0) {
-   
-   tic()
-  clusterCPU <- makePSOCKcluster(detectCores() - 1)
-  registerDoParallel(clusterCPU)
-
-   # Imputación de datos perdidos
-   mb.imputación <- missForest(mb[,3:17], maxiter = 10, ntree = 50) 
-   examen_imputado  <- mb.imputación$ximp
-   
-   mb_imp  <- missRanger(mb[,1:19], pmm.k = 3, num.trees = 100, verbose = 0) 
-   sapply(examen_imputado,function(x) sum(is.na(x)))
-
-   # stopCluster(clusterCPU)
-   # clusterCPU <- NULL
-   toc()
-
-   # Lo almaceno en un RData
-   save.image( "mb_imp.RData" )
-}
-
-if (imputa == 0) {
-# Cargo RData
-load("mb_imp.RData")
+if (!file.exists(imp_path)) {
+  tic()
+  set.seed(100)
+  mb_imp <- missRanger(mb, pmm.k = 3, num.trees = 100, verbose = 0)
+  saveRDS(mb_imp, imp_path)
+  toc()
+} else {
+  mb_imp <- readRDS(imp_path)
 }
 ```
 
-
-Comprobamos que se ha realizado correctamente la imputación de los valores ausentes de la variable 'Tipo_edificio':
+Check that `Building_type` has been imputed:
 
 ```{r}
 summary(mb_imp)
-```
-
-
-```{r}
 head(mb_imp)
 ```
 
-### 2.1.3 Comparación gráfica
+### 2.1.3 Before and after imputation
 
 ```{r}
-te_sinimp <- ggplot(mb, aes(x = Precio_Total, fill = Tipo_edificio)) +  geom_density(alpha = .3)+ theme_minimal()+ ggtitle("Tipo de edificio sin imputación de valores ausentes")
-te_conimp <- ggplot(mb_imp, aes(x = Precio_Total, fill = Tipo_edificio)) + geom_density(alpha = .3)+ theme_minimal()+ ggtitle("Tipo de edificio con imputación de valores ausentes")
+bt_raw <- ggplot(mb, aes(x = Total_price, fill = Building_type)) + geom_density(alpha = .3) + theme_minimal() + ggtitle("Building type, before imputation")
+bt_imp <- ggplot(mb_imp, aes(x = Total_price, fill = Building_type)) + geom_density(alpha = .3) + theme_minimal() + ggtitle("Building type, after imputation")
 
-te_sinimp / te_conimp
+bt_raw / bt_imp
 ```
 
+## 2.2 Exploring the variables
 
-## 2.2 Análisis de las variables
-
-###2.2.1 Distribución de la variable dependiente (Precio Total)
-
-Gráfico de densidad del precio total:
+### 2.2.1 Distribution of the target (total price)
 
 ```{r}
-# Create density plot of old variable
 mb_imp %>%
-  ggplot(aes(x = Precio_Total)) +
-  geom_density()+ theme_minimal()
+  ggplot(aes(x = Total_price)) +
+  geom_density() + theme_minimal() +
+  labs(x = "Total price (10,000 CNY)")
 ```
 
-
-### 2.2.1 Histogramas de las variables continuas
+### 2.2.2 Histograms of the continuous variables
 
 ```{r}
-# Histogramas de variables continuas
-h1 <- ggplot(mb_imp, aes(Longitud)) + geom_histogram() +
-      ggtitle("Longitud") +
-      labs(x = "", y = "Frecuencia") +
-      theme_minimal() +
-      theme(legend.position = "none")
+hist_plot <- function(var, title) {
+  ggplot(mb_imp, aes(.data[[var]])) + geom_histogram() +
+    ggtitle(title) +
+    labs(x = "", y = "Count") +
+    theme_minimal() +
+    theme(legend.position = "none")
+}
 
-h2 <- ggplot(mb_imp, aes(Latitud)) + geom_histogram() +
-      ggtitle("Latitud") +
-      labs(x = "", y = "Frecuencia") + 
-      theme_minimal() +
-      theme(legend.position = "none")
+h1 <- hist_plot("Longitude", "Longitude")
+h2 <- hist_plot("Latitude", "Latitude")
+h3 <- hist_plot("Area_m2", "Floor area (m²)")
+h4 <- hist_plot("Followers", "Followers")
+h5 <- hist_plot("Price_m2", "Price per m² (CNY)")
+h6 <- hist_plot("Ladder_ratio", "Ladder ratio")
 
-h3 <- ggplot(mb_imp, aes(Dimensiones_m2)) + geom_histogram() +
-      ggtitle("Dimensiones m2") +
-      labs(x = "", y = "Frecuencia") + 
-      theme_minimal() +
-      theme(legend.position = "none")
-
-h4 <- ggplot(mb_imp, aes(Seguidores)) + geom_histogram() +
-      ggtitle("Seguidores") +
-      labs(x = "", y = "Frecuencia") + 
-      theme_minimal() +
-      theme(legend.position = "none")
-
-h5 <- ggplot(mb_imp, aes(Precio_m2)) + geom_histogram() +
-      ggtitle("Precio m2") +
-      labs(x = "", y = "Frecuencia") + 
-      theme_minimal() +
-      theme(legend.position = "none")
-
-h6 <- ggplot(mb_imp, aes(Ratio_escaleras)) + geom_histogram() +
-      ggtitle("Ratio escaleras") +
-      labs(x = "", y = "Frecuencia") + 
-      theme_minimal() +
-      theme(legend.position = "none")
- 
-# Usando patchwork
 (h1 + h2) / (h3 + h4) / (h5 + h6)
 ```
-Los histogramas de longitud y latitud nos muestran una concentración en el centro del área geográfica de Beijing.
 
+Longitude and latitude are concentrated around the centre of Beijing.
 
-###2.2.2 ¿Cómo se relaciona la variable dependiente con las variables categóricas disponibles en la base de datos?
+### 2.2.3 Total price against the categorical variables
 
-
-#### Precio Total y Ascensor
+#### Elevator
 
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, fill = Ascensor)) +  geom_density(alpha = .3) +   scale_x_continuous(limits = c(0, 1500), expand = c(0, 0))+ theme_minimal()
+ggplot(mb_imp, aes(x = Total_price, fill = Elevator)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-#### Precio Total y Metro
+#### Subway
 
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, fill = Metro)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0))+ theme_minimal()
+ggplot(mb_imp, aes(x = Total_price, fill = Subway)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-#### Precio Total y Tipo de edificio
+#### Building type
 
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, fill = Tipo_edificio)) +  geom_density(alpha = .3)+ scale_x_continuous(limits = c(0, 1500), expand = c(0, 0))+ theme_minimal()
+ggplot(mb_imp, aes(x = Total_price, fill = Building_type)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-#### Precio Total y Condiciones de reforma
+#### Renovation condition
 
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, fill = Condiciones_reforma)) +  geom_density(alpha = .3)+ scale_x_continuous(limits = c(0, 1500), expand = c(0, 0))+ theme_minimal()
+ggplot(mb_imp, aes(x = Total_price, fill = Renovation)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-#### Precio Total y Estructura del edificio
+#### Building structure
 
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, fill = Estructura_edificio)) +  geom_density(alpha = .4)+ scale_x_continuous(limits = c(0, 1500), expand = c(0, 0))+ theme_minimal()
+ggplot(mb_imp, aes(x = Total_price, fill = Building_structure)) + geom_density(alpha = .4) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-#### Precio Total y Antigüedad propietario actual
+#### Owned for under five years
 
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, fill = Antigüedad_propietario_actual)) +  geom_density(alpha = .3)+ scale_x_continuous(limits = c(0, 1500), expand = c(0, 0))+ theme_minimal()
+ggplot(mb_imp, aes(x = Total_price, fill = Owned_under_5y)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
+### 2.2.4 Total price against the continuous variables
 
-###2.2.3 ¿Cómo se relaciona la variable dependiente con las variables continuas disponibles en la base de datos?
+#### Floor area
 
-####Gráfico de densidad Precio Total y Dimensiones:
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, y = Dimensiones_m2)) +  geom_point(alpha = 0.5, color = "black") + 
-  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = 1, size=0.5) +
+ggplot(mb_imp, aes(x = Total_price, y = Area_m2)) +
+  geom_point(alpha = 0.5, color = "black") +
+  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = 1, linewidth = 0.5) +
+  labs(x = "Total price (10,000 CNY)", y = "Floor area (m²)") +
   theme_minimal()
 ```
 
-#### Gráfico de dispersión Precio Total y Tiempo en mercado (DOM)
+#### Days on market (DOM)
+
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, y = DOM)) +
-  geom_point(alpha = 0.5, color = "black") + 
-  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = 1, size=0.5) +  
-  labs(x = "Precio Total", y = "DOM") + 
+ggplot(mb_imp, aes(x = Total_price, y = DOM)) +
+  geom_point(alpha = 0.5, color = "black") +
+  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = 1, linewidth = 0.5) +
+  labs(x = "Total price (10,000 CNY)", y = "Days on market") +
   theme_minimal()
 ```
 
-#### Precio Total y Precio por m2 (gráfico de dispersión y curva suavizada)
+#### Price per m²
 
 ```{r}
-ggplot(mb_imp, aes(x = Precio_Total, y = Precio_m2)) +
+ggplot(mb_imp, aes(x = Total_price, y = Price_m2)) +
   geom_point(alpha = 0.5, color = "black") +
-  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = "solid", size = 0.5) +
-  labs(x = "Precio Total (en mill. de yuanes)", y = "Precio por m2 (en yuanes)") +
-  theme_minimal()
-```
-#### Precio Total y Seguidores (gráfico de dispersión y curva suavizada)
-
-```{r}
-ggplot(mb_imp, aes(x = Precio_Total, y = Seguidores)) +
-  geom_point(alpha = 0.5, color = "black") +
-  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = "solid", size = 0.5) +
-  labs(x = "Precio Total (en mill. de yuanes)", y = "Seguidores") + 
-  theme_minimal()
-```
-#### Precio Total y Habitaciones (gráfico de dispersión)
-
-```{r}
-ggplot(mb_imp, aes(x = Habitaciones, y = Precio_Total)) +
-  geom_point(alpha = 0.5, color = "black") +
- theme_minimal()
-```
-
-#### Precio Total y Salones (gráfico de dispersión)
-
-```{r}
-ggplot(mb_imp, aes(x = Salones, y = Precio_Total)) +
-  geom_point(alpha = 0.5, color = "black") +
+  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = "solid", linewidth = 0.5) +
+  labs(x = "Total price (10,000 CNY)", y = "Price per m² (CNY)") +
   theme_minimal()
 ```
 
-#### Precio Total y Cocinas (gráfico de dispersión)
+#### Followers
 
 ```{r}
-ggplot(mb_imp, aes(x = Cocinas, y = Precio_Total)) +
+ggplot(mb_imp, aes(x = Total_price, y = Followers)) +
   geom_point(alpha = 0.5, color = "black") +
+  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = "solid", linewidth = 0.5) +
+  labs(x = "Total price (10,000 CNY)", y = "Followers") +
   theme_minimal()
 ```
 
-#### Precio Total y Baños (gráfico de dispersión)
+#### Bedrooms
 
 ```{r}
-ggplot(mb_imp, aes(x = Baños, y = Precio_Total)) +
+ggplot(mb_imp, aes(x = Bedrooms, y = Total_price)) +
   geom_point(alpha = 0.5, color = "black") +
-  labs(x = "Número de Baños", y = "Precio Total") +
+  labs(x = "Bedrooms", y = "Total price (10,000 CNY)") +
   theme_minimal()
 ```
 
-
-#### Precio Total y Número de pisos del edificio
+#### Living rooms
 
 ```{r}
-ggplot(mb_imp, aes(x = Num_pisos, y = Precio_Total)) +
+ggplot(mb_imp, aes(x = Living_rooms, y = Total_price)) +
   geom_point(alpha = 0.5, color = "black") +
-  labs(x = "Número de pisos del edificio", y = "Precio Total") +
-  theme_minimal() 
+  labs(x = "Living rooms", y = "Total price (10,000 CNY)") +
+  theme_minimal()
 ```
 
-
-#### Precio Total y Ratio de escaleras (gráfico de dispersión y curva suavizada)
+#### Kitchens
 
 ```{r}
-ggplot(mb_imp, aes(x = Ratio_escaleras, y = Precio_Total)) +
+ggplot(mb_imp, aes(x = Kitchens, y = Total_price)) +
   geom_point(alpha = 0.5, color = "black") +
-  labs(x = "Ratio de escaleras", y = "Precio Total") +
-    geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = "solid", size = 0.5) +
+  labs(x = "Kitchens", y = "Total price (10,000 CNY)") +
+  theme_minimal()
+```
+
+#### Bathrooms
+
+```{r}
+ggplot(mb_imp, aes(x = Bathrooms, y = Total_price)) +
+  geom_point(alpha = 0.5, color = "black") +
+  labs(x = "Bathrooms", y = "Total price (10,000 CNY)") +
+  theme_minimal()
+```
+
+#### Floors in the building
+
+```{r}
+ggplot(mb_imp, aes(x = Floors, y = Total_price)) +
+  geom_point(alpha = 0.5, color = "black") +
+  labs(x = "Floors in the building", y = "Total price (10,000 CNY)") +
+  theme_minimal()
+```
+
+#### Ladder ratio
+
+```{r}
+ggplot(mb_imp, aes(x = Ladder_ratio, y = Total_price)) +
+  geom_point(alpha = 0.5, color = "black") +
+  geom_smooth(method = "gam", se = TRUE, color = "blue", linetype = "solid", linewidth = 0.5) +
+  labs(x = "Ladder ratio", y = "Total price (10,000 CNY)") +
   theme_minimal() +
   scale_x_continuous(limits = c(0, 1.5), expand = c(0, 0)) +
   scale_y_continuous(limits = c(0, 3000), expand = c(0, 0))
-
 ```
 
-## 2.3 Análisis de correlaciones
+## 2.3 Correlations
 
-### 2.3.1 Correlaciones de la variable dependiente con las variables continuas
+### 2.3.1 Target against the numeric variables
 
-Convertimos los datos en un dataframe del cual seleccionamos las variables numéricas para calcular la correlación entre ellas:
+Select the numeric variables and compute their correlations:
 
 ```{r}
 mb_df <- as.data.frame(mb_imp)
-mb_dfnumericvar <- sapply(mb_df, is.numeric)
-cor(mb_df[, mb_dfnumericvar])
+numeric_vars <- sapply(mb_df, is.numeric)
+correlation_matrix <- cor(mb_df[, numeric_vars])
+round(correlation_matrix, 2)
 ```
 
-Observamos ahora la correlación en un gráfico:
-
 ```{r}
-correlation_matrix <- cor(mb_df[, mb_dfnumericvar])
-
 corrplot(correlation_matrix, method = "circle", type = "upper",
-         tl.col = "black", tl.srt = 45, tl.cex = 0.8) 
+         tl.col = "black", tl.srt = 45, tl.cex = 0.8)
 ```
 
-Las variables numéricas con mayor correlación con la variable respuesta (Precio Total) son las dimensiones, el precio/m2 el número de habitaciones y el número de baños.
+The numeric variables most correlated with total price are floor area, price per m², number of bedrooms and number of bathrooms.
 
+### 2.3.2 Target against the categorical variables
 
-###2.3.2 Correlación de la variable dependiente con las variables categóricas
+Before the ANOVA, each categorical variable is checked for group sizes, spread and normality.
 
-####Análisis adicionales de cada variable
-
-Antes de realizar el ANOVA, completaremos el análisis de la relación con cada variable.
-
-#####Precio total y tipo de edificio
+#### Building type
 
 ```{r}
-mb_imp %>%
-  count(Tipo_edificio)
+mb_imp %>% count(Building_type)
 ```
 
-Gráfico boxplot:
-
 ```{r}
-ggplot(data = mb_imp, aes(x = Tipo_edificio, y = Precio_Total, color = Tipo_edificio)) + geom_boxplot() + theme_minimal()
-```
-Los grupos parecen seguir una distribución simétrica. A excepción de en el grupo Bungalow, se observan valores extremos que estudiaremos en la siguente fase del preprocesado para decidir si es necesario eliminarlos. El tamaño de las cajas es similar para todos los niveles excepto para los bungalows, por lo que puede haber falta de homocedasticidad.
-
-Veamos ahora si la variable Precio_Total se distribuye de forma normal en cada uno de los grupos:
-
-```{r}
-par(mfrow = c(2,3))
-
-# Subset del dataframe para cada tipo de edificio
-torre <- mb_imp$Precio_Total[mb_imp$Tipo_edificio == "Torre"]
-bungalow <- mb_imp$Precio_Total[mb_imp$Tipo_edificio == "Bungalow"]
-mixto <- mb_imp$Precio_Total[mb_imp$Tipo_edificio == "Mixto"]
-lamina <- mb_imp$Precio_Total[mb_imp$Tipo_edificio == "Lámina"]
-
-# Gráficos Q-Q plot para cada tipo de edificio
-qqnorm(torre, main = "Torre")
-qqline(torre)
-qqnorm(bungalow, main = "Bungalow")
-qqline(bungalow)
-qqnorm(mixto, main = "Mixto")
-qqline(mixto)
-qqnorm(lamina, main = "Lámina")
-qqline(lamina)
+ggplot(data = mb_imp, aes(x = Building_type, y = Total_price, color = Building_type)) + geom_boxplot() + theme_minimal()
 ```
 
-Dado que el tamaño de los grupos es desigual y tenemos uno con menos de 50 observaciones, haremos un test de normalidad de Shapiro-Wilk (función 'shapiro.test').
+The groups look roughly symmetric. Every group except bungalows has extreme values, studied in section 2.4. Box sizes are similar except for bungalows, which suggests unequal variances.
+
+Is total price normally distributed within each group?
 
 ```{r}
-shapiro.test(torre)
-shapiro.test(bungalow)
-shapiro.test(mixto)
-shapiro.test(lamina)
+par(mfrow = c(2, 2))
+for (lvl in levels(mb_imp$Building_type)) {
+  x <- mb_imp$Total_price[mb_imp$Building_type == lvl]
+  qqnorm(x, main = lvl)
+  qqline(x)
+}
 ```
 
-En todos los grupos el valor p es extremadamente bajo. Esto indica que hay evidencia suficiente para rechazar la hipótesis nula de normalidad. Por lo tanto, se puede concluir que ningún grupo sigue una distribución normal.
-
-#####Precio total y condiciones de reforma
+Group sizes are unequal and one group has fewer than 50 observations, so a Shapiro-Wilk test is used:
 
 ```{r}
-mb %>%
-  count(Condiciones_reforma)
+by(mb_imp$Total_price, mb_imp$Building_type, shapiro.test)
 ```
 
-Gráfico boxplot:
+All p-values are extremely small, so normality is rejected in every group.
+
+#### Renovation condition
 
 ```{r}
-ggplot(data = mb, aes(x = Condiciones_reforma, y = Precio_Total, color = Condiciones_reforma)) + geom_boxplot() + theme_minimal()
-
+mb %>% count(Renovation)
 ```
 
-En este caso, los 4 grupos parecen seguir una distribución simétrica. Se detectan valores extremos que estudiaremos por si fuese necesario eliminarlos. El tamaño de las cajas es similar para todos los niveles por lo que no hay indicios de falta de homocedasticidad.
-
-
-Veamos ahora si la variable Precio_Total se distribuye de forma normal en cada uno de los grupos:
-
 ```{r}
-par(mfrow = c(2,2))
-
-# Subset del dataframe para cada tipo de edificio
-Otros <- mb$Precio_Total[mb$Condiciones_reforma == "Otros"]
-Áspera <- mb$Precio_Total[mb$Condiciones_reforma == "Áspera"]
-Sencilla <- mb$Precio_Total[mb$Condiciones_reforma == "Sencilla"]
-Dura <- mb$Precio_Total[mb$Condiciones_reforma == "Dura"]
-
-# Gráficos Q-Q plot para cada tipo de edificio
-qqnorm(Otros, main = "Otros")
-qqline(Otros)
-qqnorm(Áspera, main = "Áspera")
-qqline(Áspera)
-qqnorm(Sencilla, main = "Sencilla")
-qqline(Sencilla)
-qqnorm(Dura, main = "Dura")
-qqline(Dura)
+ggplot(data = mb, aes(x = Renovation, y = Total_price, color = Renovation)) + geom_boxplot() + theme_minimal()
 ```
 
-Dado que los grupos tienen mas de 50 eventos se emplea el test de Kolmogorov-Smirnov con la corrección de Lilliefors:
+The four groups look symmetric, with extreme values to review. Box sizes are similar, so there is no sign of unequal variances.
 
 ```{r}
-by(data = mb,INDICES = mb$Condiciones_reforma,FUN = function(x){ lillie.test(x$Precio_Total)})
-
+par(mfrow = c(2, 2))
+for (lvl in levels(mb$Renovation)) {
+  x <- mb$Total_price[mb$Renovation == lvl]
+  qqnorm(x, main = lvl)
+  qqline(x)
+}
 ```
 
-En todos los grupos el valor p es extremadamente bajo. Esto indica que hay evidencia suficiente para rechazar la hipótesis nula de normalidad. Por lo tanto, se puede concluir que ningún grupo sigue una distribución normal.
-
-
-##### Precio total y Ascensor
+Every group has more than 50 observations, so the Kolmogorov-Smirnov test with Lilliefors correction is used:
 
 ```{r}
-mb %>%
-  count(Ascensor)
+by(mb$Total_price, mb$Renovation, lillie.test)
 ```
 
+All p-values are extremely small, so normality is rejected in every group.
+
+#### Elevator
 
 ```{r}
-ggplot(data = mb, aes(x = Ascensor, y = Precio_Total, color = Ascensor)) + geom_boxplot() + theme_minimal()
-```
-Se aprecia que las viviendas sin ascensor tienden a ser más caras que las que lo tienen. El tamaño de las cajas difiere por lo que hay indicios de falta de homocedasticidad.
-
-Veamos ahora si la variable Precio_Total se distribuye de forma normal en cada uno de los grupos:
-
-```{r}
-par(mfrow = c(1,2))
-
-# Subset del dataframe para cada tipo de edificio
-Sí <- mb$Precio_Total[mb$Ascensor == "Sí"]
-No <- mb$Precio_Total[mb$Ascensor == "No"]
-
-# Gráficos Q-Q plot para cada tipo de edificio
-qqnorm(Sí, main = "Sí")
-qqline(Sí)
-qqnorm(No, main = "No")
-qqline(No)
+mb %>% count(Elevator)
 ```
 
-Dado que los grupos tienen mas de 50 eventos se emplea el test de Kolmogorov-Smirnov con la corrección de Lilliefors:
-
 ```{r}
-by(data = mb,INDICES = mb$Ascensor,FUN = function(x){ lillie.test(x$Precio_Total)})
-
+ggplot(data = mb, aes(x = Elevator, y = Total_price, color = Elevator)) + geom_boxplot() + theme_minimal()
 ```
 
-En todos los grupos el valor p es extremadamente bajo. Esto indica que hay evidencia suficiente para rechazar la hipótesis nula de normalidad. Por lo tanto, se puede concluir que ningún grupo sigue una distribución normal.
-
-##### Precio total y Antigüedad del propietario actual
+Homes with an elevator tend to be more expensive. Box sizes differ, which suggests unequal variances.
 
 ```{r}
-mb %>% 
-  count(Antigüedad_propietario_actual)
+par(mfrow = c(1, 2))
+for (lvl in levels(mb$Elevator)) {
+  x <- mb$Total_price[mb$Elevator == lvl]
+  qqnorm(x, main = paste("Elevator:", lvl))
+  qqline(x)
+}
 ```
 
-Gráfico boxplot:
 ```{r}
-ggplot(data = mb, aes(x = Antigüedad_propietario_actual, y = Precio_Total, color = Antigüedad_propietario_actual)) + geom_boxplot() + theme_minimal()
-
-```
-Los 2 grupos parecen seguir una distribución simétrica. Se detectan valores extremos que estudiaremos por si fuese necesario eliminarlos. El tamaño de las cajas es similar para todos los niveles por lo que no hay indicios de falta de homocedasticidad.
-
-Veamos ahora si la variable Precio_Total se distribuye de forma normal en cada uno de los grupos:
-
-```{r}
-par(mfrow = c(1,2))
-
-# Subset del dataframe para cada tipo de edificio
-Menosde5años <- mb$Precio_Total[mb$Antigüedad_propietario_actual == "Menos de 5 años"]
-Masde5años <- mb$Precio_Total[mb$Antigüedad_propietario_actual == "Más de 5 años"]
-
-# Gráficos Q-Q plot para cada tipo de edificio
-qqnorm(Menosde5años, main = "Menos de 5 años")
-qqline(Menosde5años)
-qqnorm(Masde5años, main = "Más de 5 años")
-qqline(Masde5años)
+by(mb$Total_price, mb$Elevator, lillie.test)
 ```
 
-Dado que los grupos tienen mas de 50 eventos se emplea el test de Kolmogorov-Smirnov con la corrección de Lilliefors:
+Normality is rejected in both groups.
+
+#### Owned for under five years
 
 ```{r}
-by(data = mb,INDICES = mb$Antigüedad_propietario_actual,FUN = function(x){ lillie.test(x$Precio_Total)})
-
+mb %>% count(Owned_under_5y)
 ```
 
-En ambos grupos el valor p es extremadamente bajo. Esto indica que hay evidencia suficiente para rechazar la hipótesis nula de normalidad. Por lo tanto, se puede concluir no siguen una distribución normal.
-
-##### Precio total y metro accesible
-
 ```{r}
-mb %>%
-  count(Metro)
+ggplot(data = mb, aes(x = Owned_under_5y, y = Total_price, color = Owned_under_5y)) + geom_boxplot() + theme_minimal()
 ```
 
-Gráfico boxplot:
-```{r}
-ggplot(data = mb, aes(x = Metro, y = Precio_Total, color = Metro)) + geom_boxplot() + theme_minimal()
-
-```
-Al igual que con las otras variables, se detectan valores extremos que estudiaremos por si fuese necesario eliminarlos. El tamaño de las cajas difiere por lo que hay indicios de falta de homocedasticidad.
-
-Veamos ahora si la variable Precio_Total se distribuye de forma normal en cada uno de los grupos:
+Both groups look symmetric, with extreme values to review. Box sizes are similar, so there is no sign of unequal variances.
 
 ```{r}
-par(mfrow = c(1,2))
-
-# Subset del dataframe para cada tipo de edificio
-Sí <- mb$Precio_Total[mb$Metro == "Sí"]
-No <- mb$Precio_Total[mb$Metro == "No"]
-
-# Gráficos Q-Q plot para cada tipo de edificio
-qqnorm(Sí, main = "Sí")
-qqline(Sí)
-qqnorm(No, main = "No")
-qqline(No)
+par(mfrow = c(1, 2))
+for (lvl in levels(mb$Owned_under_5y)) {
+  x <- mb$Total_price[mb$Owned_under_5y == lvl]
+  qqnorm(x, main = paste("Owned under 5 years:", lvl))
+  qqline(x)
+}
 ```
 
-Dado que los grupos tienen mas de 50 eventos se emplea el test de Kolmogorov-Smirnov con la corrección de Lilliefors:
-
 ```{r}
-by(data = mb,INDICES = mb$Metro,FUN = function(x){ lillie.test(x$Precio_Total)})
-
+by(mb$Total_price, mb$Owned_under_5y, lillie.test)
 ```
 
-En ambos grupos el valor p es extremadamente bajo. Esto indica que hay evidencia suficiente para rechazar la hipótesis nula de normalidad. Por lo tanto, se puede concluir no siguen una distribución normal.
+Normality is rejected in both groups.
 
-
-#### Análisis de varianza ANOVA
-
-
+#### Subway access
 
 ```{r}
-aov_categ <- aov(Precio_Total ~ Tipo_edificio*Condiciones_reforma*Estructura_edificio*Ascensor*Antigüedad_propietario_actual*Metro, data = mb)
+mb %>% count(Subway)
+```
 
+```{r}
+ggplot(data = mb, aes(x = Subway, y = Total_price, color = Subway)) + geom_boxplot() + theme_minimal()
+```
+
+As with the other variables there are extreme values to review, and box sizes differ, which suggests unequal variances.
+
+```{r}
+par(mfrow = c(1, 2))
+for (lvl in levels(mb$Subway)) {
+  x <- mb$Total_price[mb$Subway == lvl]
+  qqnorm(x, main = paste("Subway:", lvl))
+  qqline(x)
+}
+```
+
+```{r}
+by(mb$Total_price, mb$Subway, lillie.test)
+```
+
+Normality is rejected in both groups.
+
+#### ANOVA
+
+Main effects and interactions of the categorical variables on total price:
+
+```{r}
+aov_categ <- aov(Total_price ~ Building_type * Renovation * Building_structure * Elevator * Owned_under_5y * Subway, data = mb)
 summary(aov_categ)
 ```
 
+Normality and equal variances do not hold, so the ANOVA is read as descriptive rather than as a formal test.
 
-
-## 2.4 Detección y estudio de valores atípicos
-
-
-Analicemos tanto el efecto individual de cada factor como su interacción.
-
+## 2.4 Outliers
 
 ```{r}
-library(dlookr)
-mb_imp %>%    
-  diagnose_outlier()
+mb_imp %>% diagnose_outlier()
 ```
-Los resultados que arroja la función nos indica que tienen valores outliers todas las variables a excepción de 'Num_pisos'.
 
-Realizamos la imputación de los datos con la librería SmartEDA:
+Every numeric variable except `Floors` has outliers.
 
+Outliers are capped at the 10th and 90th percentiles with `SmartEDA`:
 
 ```{r}
 mb_impout <- ExpOutliers(
-                       mb_imp,
-                       varlist = c("Longitud","Latitud","DOM","Seguidores","Dimensiones_m2","Habitaciones","Salones","Cocinas","Baños","Ratio_escaleras","Precio_m2","Precio_Total"), 
-                       method = 'BoxPlot',
-                       capping = c(0.1, 0.9), 
-                       outflag = TRUE
-                      )
+  mb_imp,
+  varlist  = c("Longitude", "Latitude", "DOM", "Followers", "Area_m2", "Bedrooms", "Living_rooms", "Kitchens", "Bathrooms", "Ladder_ratio", "Price_m2", "Total_price"),
+  method   = "BoxPlot",
+  capping  = c(0.1, 0.9),
+  outflag  = TRUE
+)
 
 names(mb_impout)
-
-```
-
-
-```{r}
 names(mb_impout$outlier_data)
-
 ```
 
 ```{r}
 mbOK <- mb_impout$outlier_data
 str(mbOK)
 ```
-Podemos observar que el fichero conserva los datos originales y que, además, ahora dispone de dos variables nuevas para cada una de las variables que presentan outliers con las raíces de los nombres “out_flag_” y “out_imp_”, donde para la primera columna nueva se recoge un 1 o un cero que nos indica si es un outliers o no y, en la otra, se encuentran los valores de las variables con las imputaciones de los outliers. Esto nos facilita tener en el mismo fichero los datos de partida y dos columnas nuevas para cada variable con valores anómalos que nos servirán para el estudio de estos valores extremos.
 
-##2.5 Distribución geográfica de las viviendas
+The output keeps the original columns and adds, for each variable with outliers, an `out_flag_` column (1 if the value is an outlier) and a column with the capped values. This keeps raw and treated values side by side.
 
-####Distribución por tramos de precio total
+## 2.5 Where the homes are
+
+A base map of Beijing is loaded from `data/beijing_map.RData` (a `ggmap` object called `beijing`).
+
 ```{r}
-mbOK$out_cap_Precio_Total_grupo <- cut(mbOK$out_cap_Precio_Total, breaks = 4)
-
-levels(mbOK$out_cap_Precio_Total_grupo)  <- c("Hasta ¥201 Mill.", "Hasta ¥403 Mill.", "Hasta ¥604 Mill", "Hasta ¥806 Mill")
-
-levels(mbOK$out_cap_Precio_Total_grupo)
+load(here("data", "beijing_map.RData"), verbose = TRUE)
 ```
 
-
-
-```{r}
-mbOK %>%
- count(out_cap_Precio_Total_grupo)
-```
+#### By total price band
 
 ```{r}
-load(file = "beijing_map.RData",verbose = TRUE)
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = out_cap_Precio_Total_grupo),size=0.5,alpha=1) 
-```
-
-####Distribución por tramos de precio por m2
-```{r}
-mbOK$out_cap_Precio_m2_Grupo <- cut(mbOK$out_cap_Precio_m2, breaks = 4)
-
-# Ver los niveles de la variable factor creada
-levels(mbOK$out_cap_Precio_m2_Grupo) <- c("Hasta 23600¥/m2","Hasta 47200¥/m2","Hasta 70800¥/m2","Hasta 94500¥/m2") 
-
-levels(mbOK$out_cap_Precio_m2_Grupo)
-```
-
-
-
-```{r}
-mbOK %>%
- count(out_cap_Precio_m2_Grupo)
+mbOK$Total_price_band <- cut(mbOK$out_cap_Total_price, breaks = 4)
+levels(mbOK$Total_price_band) <- c("Up to ¥2.0M", "¥2.0M to ¥4.0M", "¥4.0M to ¥6.0M", "¥6.0M to ¥8.1M")
+mbOK %>% count(Total_price_band)
 ```
 
 ```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = out_cap_Precio_m2_Grupo),size=0.8,alpha=1) 
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Total_price_band), size = 0.5, alpha = 1)
 ```
 
-
-####Distribución por dimensiones de la vivienda
-```{r}
-mbOK$out_cap_Dimensiones_m2_Grupo <- cut(mbOK$out_cap_Dimensiones_m2, breaks = 4)
-
-levels(mbOK$out_cap_Dimensiones_m2_Grupo) <- c("Hasta 46.4 m2","Hasta 86 m2","Hasta 126 m2","Hasta 165 m2") 
-
-levels(mbOK$out_cap_Dimensiones_m2_Grupo)
-```
-
+#### By price per m² band
 
 ```{r}
-mbOK %>%
-  count(out_cap_Dimensiones_m2_Grupo)
-```
-
-
-```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = out_cap_Dimensiones_m2_Grupo),size=0.5,alpha=1) 
-```
-
-####Distribución por tipo de edificio
-```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = Tipo_edificio),size=0.5,alpha=1) 
-```
-
-####Distribución por condiciones de reforma
-```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = Condiciones_reforma),size=0.5,alpha=1) 
-```
-
-####Distribución por estructura del edificio
-```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = Estructura_edificio),size=0.5,alpha=1) 
-```
-
-####Distribución por número de pisos del edificio
-```{r}
-mbOK$Num_pisos_Grupo <- cut(mbOK$Num_pisos, breaks = 4)
-
-levels(mbOK$Num_pisos_Grupo) <- c("Hasta 11 pisos","12-21 pisos","22-31 pisos","32-42 pisos") 
-
-levels(mbOK$Num_pisos_Grupo)
+mbOK$Price_m2_band <- cut(mbOK$out_cap_Price_m2, breaks = 4)
+levels(mbOK$Price_m2_band) <- c("Up to ¥23,600/m²", "¥23,600 to ¥47,200/m²", "¥47,200 to ¥70,800/m²", "¥70,800 to ¥94,500/m²")
+mbOK %>% count(Price_m2_band)
 ```
 
 ```{r}
-mbOK %>%
- count(Num_pisos_Grupo)
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Price_m2_band), size = 0.8, alpha = 1)
+```
+
+#### By floor area
+
+```{r}
+mbOK$Area_band <- cut(mbOK$out_cap_Area_m2, breaks = 4)
+levels(mbOK$Area_band) <- c("Up to 46 m²", "46 to 86 m²", "86 to 126 m²", "126 to 165 m²")
+mbOK %>% count(Area_band)
 ```
 
 ```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = Num_pisos_Grupo),size=0.5,alpha=1) 
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Area_band), size = 0.5, alpha = 1)
 ```
 
-####Distribución de las viviendas con y sin ascensor
+#### By building type
+
 ```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = Ascensor),size=0.5,alpha=1) 
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Building_type), size = 0.5, alpha = 1)
 ```
 
-####Distribución de viviendas con metro accesible
+#### By renovation condition
+
 ```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = Metro),size=0.5,alpha=1) 
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Renovation), size = 0.5, alpha = 1)
 ```
 
+#### By building structure
 
-####Distribución por antigüedad del propietario actual
 ```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = Antigüedad_propietario_actual),size=0.5,alpha=1)
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Building_structure), size = 0.5, alpha = 1)
 ```
 
-####Distribución por tiempo en mercado
+#### By floors in the building
 
 ```{r}
-mbOK$out_cap_DOM_Grupo <- cut(mbOK$out_cap_DOM, breaks = 4)
-
-levels(mbOK$out_cap_DOM_Grupo) <- c("Hasta 12 días","13 a 23 días","24 a 34 días","35 a 45 días") 
-
-levels(mbOK$out_cap_DOM_Grupo)
-```
-
-
-
-```{r}
-mbOK %>%
- count(out_cap_DOM_Grupo)
+mbOK$Floors_band <- cut(mbOK$Floors, breaks = 4)
+levels(mbOK$Floors_band) <- c("Up to 11 floors", "12 to 21 floors", "22 to 31 floors", "32 to 42 floors")
+mbOK %>% count(Floors_band)
 ```
 
 ```{r}
-beijing + geom_point(data = mbOK, aes(Longitud, Latitud, color = out_cap_DOM_Grupo),size=0.5,alpha=1) 
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Floors_band), size = 0.5, alpha = 1)
 ```
 
-
-
-# 3. Modelización
-## 3.1 Datos para los modelos
-
-Selección de variables. Elegimos las variables que tienen una correlación significativa con la variable respuesta:
-
-- Condiciones reforma
-- Estructura edificio
-- Ratio escaleras
-- Ascensor
-- Metro
-- Dimensiones m2
-- Baños
-- Precio m2
-
+#### With and without elevator
 
 ```{r}
-mb_mod <- mbOK[,c(1,2,12:15,17,24,28,30,31)]
-names(mb_mod)[8] <- "Dimensiones_m2"
-names(mb_mod)[9] <- "Baños"
-names(mb_mod)[10] <- "Precio_m2"
-names(mb_mod)[11] <- "Precio_Total"
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Elevator), size = 0.5, alpha = 1)
+```
+
+#### Near a subway station
+
+```{r}
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Subway), size = 0.5, alpha = 1)
+```
+
+#### Owned for under five years
+
+```{r}
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Owned_under_5y), size = 0.5, alpha = 1)
+```
+
+#### By days on market
+
+```{r}
+mbOK$DOM_band <- cut(mbOK$out_cap_DOM, breaks = 4)
+levels(mbOK$DOM_band) <- c("Up to 12 days", "13 to 23 days", "24 to 34 days", "35 to 45 days")
+mbOK %>% count(DOM_band)
+```
+
+```{r}
+beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = DOM_band), size = 0.5, alpha = 1)
+```
+
+# 3. Modelling
+
+## 3.1 Modelling data
+
+Variables kept, based on their relationship with the target:
+
+- Longitude and latitude
+- Renovation condition
+- Building structure
+- Ladder ratio
+- Elevator
+- Subway
+- Floor area (capped)
+- Bathrooms (capped)
+- Price per m² (capped)
+- Total price (capped, target)
+
+```{r}
+mb_mod <- mbOK[, c(1, 2, 12:15, 17, 24, 28, 30, 31)]
+names(mb_mod)[8]  <- "Area_m2"
+names(mb_mod)[9]  <- "Bathrooms"
+names(mb_mod)[10] <- "Price_m2"
+names(mb_mod)[11] <- "Total_price"
 
 head(mb_mod)
 ```
 
-## 3.2 Variables de control de los modelos
+**Leakage note.** Total price is approximately price per m² × floor area, and both are predictors. Models can rebuild the target almost exactly, which inflates R². The comparison between models and the interpretability analysis are the point of this notebook; a follow-up run should drop `Price_m2`.
 
-TrainControl general con método de validación cruzada con 10 particiones por 1 repeticiones:
+## 3.2 Resampling and metric
+
+10-fold cross-validation, one repeat:
 
 ```{r}
 control <- trainControl(
-                        method        = "repeatedcv", 
-                        number        = 10,
-                        repeats       = 1, 
-                        returnResamp  = "final",
-                        allowParallel = TRUE
-                       )
+  method        = "repeatedcv",
+  number        = 10,
+  repeats       = 1,
+  returnResamp  = "final",
+  allowParallel = TRUE
+)
+
+metric <- "RMSE"
 ```
 
-Como métrica utilizaremos RMSE en todos los casos:
+## 3.3 Train and test split
 
-```{r}
-metrica <- "RMSE"
-```
-
-## 3.3 Creación del fichero de entrenamiento y test
-
-Creamos muestras de entrenamiento y de test (80% - 20%):
+80% training, 20% test:
 
 ```{r}
 set.seed(100)
-train_sample <- createDataPartition(y = mb_mod$Precio_Total, p = .8, list = FALSE)
-train <- mb_mod[train_sample,] 
-test <- mb_mod[-train_sample,]
-```
+train_sample <- createDataPartition(y = mb_mod$Total_price, p = .8, list = FALSE)
+train <- mb_mod[train_sample, ]
+test  <- mb_mod[-train_sample, ]
 
-Guardamos fichero de train/test:
-
-```{r}
-save(train, test, file = "traintest.RData")
-```
-
-```{r}
 summary(train)
-```
-
-```{r}
 summary(test)
 ```
 
-## 3.4 Modelos
+## 3.4 Models
 
-Entrenamos cada modelo por separado para generar los .RDS
-```{r}
-entrena <- 0
-```
-
-### 3.4.1 GLM
+Each model is trained once and saved to `models/`. If the file exists it is loaded instead of retrained.
 
 ```{r}
-if (entrena  == 1) {
-# clusterCPU <- makePSOCKcluster(detectCores() - 1)
-# registerDoParallel(clusterCPU)
-
-set.seed(7)
-
-tic()
-modelo_glm <- caret::train(
-                        Precio_Total~., 
-                        data      = train, 
-                        method    = "glmnet",
-                        family    = "poisson", 
-                        metric    = metrica, 
-                        preProc   = c("center", "scale"), 
-                        trControl = control
-                       )
-
-saveRDS(modelo_glm, "Modelos/modelo_glm.RDS")
-
-toc()
+fit_or_load <- function(file, fit) {
+  path <- here("models", file)
+  if (file.exists(path)) return(readRDS(path))
+  tic(file)
+  model <- fit()
+  toc()
+  saveRDS(model, path)
+  model
 }
 ```
 
-### 3.4.2 LASSO
+### 3.4.1 Generalised linear model (glmnet, Poisson)
 
 ```{r}
-if (entrena  == 1) {
-#------------------ Modelo LASSO
-
-set.seed(7)
-tic()
-
-#Control de la Técnica de Remuestreo: 100 muestras bootstrap
-
-lasso.ctrl = trainControl( method = "boot" , number = 100)
-
-lassoGrid = expand.grid( .alpha = 1 , .lambda = seq( .001 , .1 , length = 20 ))
-
-modelo_lasso <- caret::train(
-                           Precio_Total ~., 
-                           data      = train, 
-                           method    = "glmnet", 
-                           tuneGrid  = lassoGrid, 
-                           metric    = metrica, 
-                           preProc   = c("center", "scale"), 
-                           trControl = lasso.ctrl
-                          )
-
-saveRDS(modelo_lasso, "Modelos/modelo_lasso.RDS")
-toc()
-}
+mod_glm <- fit_or_load("model_glm.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "glmnet",
+    family    = "poisson",
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = control
+  )
+})
 ```
 
-### 3.4.3 K - Vecinos
+### 3.4.2 Lasso
+
+Lasso uses its own resampling: 100 bootstrap samples.
 
 ```{r}
-if (entrena  == 1) {
-# #-------------- Modelo k-vecinos
-set.seed(7)
+mod_lasso <- fit_or_load("model_lasso.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "glmnet",
+    tuneGrid  = expand.grid(alpha = 1, lambda = seq(.001, .1, length = 20)),
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = trainControl(method = "boot", number = 100)
+  )
+})
+```
 
-tic()
+### 3.4.3 K-nearest neighbours
 
- knnGrid <- expand.grid(k = 7:20)
- modelo_knn <- caret::train(
-                         Precio_Total ~.,
-                         data      = train,
-                         method    = "knn",
-                         metric    = metrica,
-                         preProc   = c("center", "scale"),
-                         trControl = control,
-                         tuneGrid  = knnGrid
-                        )
- saveRDS(modelo_knn, "Modelos/modelo_knn.RDS")
-
-toc()
-}
+```{r}
+mod_knn <- fit_or_load("model_knn.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "knn",
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = control,
+    tuneGrid  = expand.grid(k = 7:20)
+  )
+})
 ```
 
 ### 3.4.4 CART
 
 ```{r}
-if (entrena  == 1) {
-# Modelo CART
-
-set.seed(7)
-tic()
-cartGrid <- expand.grid(cp = 0:20/100)
-modelo_cart <- caret::train(
-                          Precio_Total ~.,
-                          data      = train,
-                          method    = "rpart",
-                          metric    = metrica,
-                          preProc   = c("center", "scale"),
-                          trControl = control,
-                          tuneGrid  = cartGrid
-                         )
-   
-   
-
-saveRDS(modelo_cart, "Modelos/modelo_cart.RDS")
-
-toc()   
-}   
+mod_cart <- fit_or_load("model_cart.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "rpart",
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = control,
+    tuneGrid  = expand.grid(cp = 0:20 / 100)
+  )
+})
 ```
 
-
-### 3.4.5 Random Forest
+### 3.4.5 Random forest (ranger)
 
 ```{r}
-if (entrena  == 1) {
-# Control para hacer o no hacer el entrenamiento del modelo
-
-
-set.seed(9)
-tic()
-
-   #tune_grid = NULL
-   # control_oob <- trainControl(method = "oob", verboseIter = FALSE)
- 
-tune_grid = expand.grid(
-                         mtry          = 8:11,
-                         splitrule     = c("variance", "extratrees"),
-                         min.node.size = 5
-                        )
-
-modelo_rf <- caret::train( 
-                           Precio_Total ~., 
-                           data      = train, 
-                           # allowParallel = TRUE, 
-                           #method        = "rf", 
-                           method        = "ranger", 
-                           metric        = "RMSE", 
-                           trControl     = control, 
-                           tuneGrid      = tune_grid,
-                           importance    = 'impurity'
-                          )
- 
-saveRDS(modelo_rf, "Modelos/modelo_rf.RDS")
-
-toc()
-}
+mod_rf <- fit_or_load("model_rf.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method     = "ranger",
+    metric     = metric,
+    trControl  = control,
+    tuneGrid   = expand.grid(mtry = 8:11, splitrule = c("variance", "extratrees"), min.node.size = 5),
+    importance = "impurity"
+  )
+})
 ```
 
-
-### 3.4.6 Máquinas de Vector Soporte
+### 3.4.6 Support vector machine (radial kernel)
 
 ```{r}
-if (entrena  == 1) {
-# .sigma = c(1:10/100)
-
-set.seed(7)
-tic()
-svmGrid <- expand.grid(
-                        .C     = c(1, 1.5, 2),
-                        .sigma = c(0.1, 0.01)
-                       )
-modelo_svm <- caret::train(
-                         Precio_Total ~.,
-                         data      = train,
-                         method    = "svmRadial",
-                         metric    = metrica,
-                         preProc   = c("center", "scale"),
-                         trControl = control,
-                         tuneGrid  = svmGrid
-                        )
-
-saveRDS(modelo_svm, "Modelos/modelo_svm.RDS")
-
-toc()
-}
+mod_svm <- fit_or_load("model_svm.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "svmRadial",
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = control,
+    tuneGrid  = expand.grid(C = c(1, 1.5, 2), sigma = c(0.1, 0.01))
+  )
+})
 ```
 
-### 3.4.7 Perceptrón Multicapa
+### 3.4.7 Multilayer perceptron
 
 ```{r}
-if (entrena  == 1) {
-#library(fastDummies)
-
-# train1 <- dummy_cols(train, remove_first_dummy = TRUE)
-
-#remove_selected_columns = TRUE
-
-set.seed(9)
-
-tic()
-mlpGrid <- expand.grid(size = c(1,4,7,10), decay = c(0.1,0.5,0.01,0.05))
-modelo_mlp <- caret::train( 
-                        Precio_Total ~., 
-                        data      = train, 
-                        method    = "nnet", 
-                        metric    = metrica,  
-                        preProc   = c("center", "scale"),
-                        trControl = control,  
-                        tuneGrid  = mlpGrid, linout = TRUE, maxit = 300, skip = TRUE
-                       )
-
-saveRDS(modelo_mlp, "Modelos/modelo_mlp.RDS")
-
-toc()
-}
+mod_mlp <- fit_or_load("model_mlp.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "nnet",
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = control,
+    tuneGrid  = expand.grid(size = c(1, 4, 7, 10), decay = c(0.1, 0.5, 0.01, 0.05)),
+    linout = TRUE, maxit = 300, skip = TRUE, trace = FALSE
+  )
+})
 ```
 
-### 5.4.8 Bagging
+### 3.4.8 Bagging
 
 ```{r}
-if (entrena  == 1) {
-set.seed(7)
-tic()
-
-modelo_bag <- caret::train(
-                        Precio_Total~., 
-                        data      = train, 
-                        method    = "treebag", 
-                        metric    = metrica, 
-                        preProc   = c("center", "scale"), 
-                        trControl = control, verbose = FALSE
-                       )
-
-saveRDS(modelo_bag, "Modelos/modelo_bag.RDS")
-
-toc()
-}
-
+mod_bag <- fit_or_load("model_bag.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "treebag",
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = control
+  )
+})
 ```
 
-### 3.4.9 Gradient Boosting
+### 3.4.9 Gradient boosting (gbm)
 
 ```{r}
-if (entrena  == 1) {
-set.seed(7)
-tic()
-gbmGrid <- expand.grid(
-                        n.trees           = c(300, 400, 500),
-                        interaction.depth = c(11, 12, 13), 
-                        shrinkage         = 0.1, 
-                        n.minobsinnode    = 10
-                      )
-modelo_gbm <- caret::train( 
-                        Precio_Total ~., 
-                        data      = train, 
-                        method    = "gbm", 
-                        metric    = metrica,  
-                        preProc   = c("center", "scale"),
-                        trControl = control,   
-                        tuneGrid  = gbmGrid,
-                        verbose   = FALSE
-                       )
-
-saveRDS(modelo_gbm, "Modelos/modelo_gbm.RDS")
-toc()
-}
-
+mod_gbm <- fit_or_load("model_gbm.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "gbm",
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = control,
+    tuneGrid  = expand.grid(n.trees = c(300, 400, 500), interaction.depth = c(11, 12, 13), shrinkage = 0.1, n.minobsinnode = 10),
+    verbose   = FALSE
+  )
+})
 ```
 
-
-### 3.4.10 Xtreme Gradient Boosting
+### 3.4.10 XGBoost, single grid
 
 ```{r}
-library(xgboost)
-if ( entrena  == 1) {
-set.seed(7)
-tic()
-
-grid_xgbTree = expand.grid(
-                            nrounds          = 500,
-                            eta              = c(0.001, 0.3),
-                            max_depth        = c(6, 8),
-                            gamma            = c(1, 3), 
-                            subsample        = c(0.75, 1),
-                            min_child_weight = c(2, 3), 
-                            colsample_bytree = 1
-                           )
-
-modelo_xgb <- caret::train( 
-                        Precio_Total ~., 
-                        data      = train, 
-                        method    = "xgbTree", 
-                        metric    = metrica,  
-                        preProc   = c("center", "scale"),
-                        trControl = control,   
-                        tuneGrid  = grid_xgbTree
-                       )
-
-saveRDS(modelo_xgb, "Modelos/modelo_xgb.RDS")
-toc()
-}
+mod_xgb <- fit_or_load("model_xgb.RDS", function() {
+  set.seed(7)
+  caret::train(
+    Total_price ~ ., data = train,
+    method    = "xgbTree",
+    metric    = metric,
+    preProc   = c("center", "scale"),
+    trControl = control,
+    tuneGrid  = expand.grid(nrounds = 500, eta = c(0.001, 0.3), max_depth = c(6, 8), gamma = c(1, 3),
+                            subsample = c(0.75, 1), min_child_weight = c(2, 3), colsample_bytree = 1)
+  )
+})
 ```
 
-### 3.4.11 Xtreme Gradient Boosting Parámetros
+### 3.4.11 XGBoost, staged tuning
 
-En esta sección vamos a entrenar un modelo de xGBoost, pero usando otra aproximación más progresiva a la hora de determinar los valores óptimos de sus hiperparámetros.
+Instead of one large grid, the hyperparameters are tuned in stages, from the ones that usually matter most to the ones that matter least:
 
-Este proceso se realiza en diferentes etapas en las que vamos optimizando los parámetros más importantes del algoritmo hasta terminar con los que menos suelen contribuir al rendimiento del modelo.
+1. Number of rounds, learning rate and tree depth.
+2. Tree depth and minimum child weight.
+3. Column and row subsampling.
+4. Gamma.
+5. Number of rounds and learning rate again, with everything else fixed.
 
 ```{r}
+mod_xgb_staged <- fit_or_load("model_xgb_staged.RDS", function() {
+  fit_xgb <- function(grid) {
+    set.seed(7)
+    caret::train(
+      Total_price ~ ., data = train,
+      method    = "xgbTree",
+      metric    = metric,
+      preProc   = c("center", "scale"),
+      trControl = control,
+      tuneGrid  = grid
+    )
+  }
 
-if ( entrena  == 1) {
-set.seed(7)
-tic()
+  s1 <- fit_xgb(expand.grid(nrounds = c(200, 300, 400, 500), eta = c(0.01, 0.05, 0.1, 0.2, 0.3, 0.5),
+                            max_depth = c(2, 3, 4, 5), gamma = 0, colsample_bytree = 0.3,
+                            min_child_weight = 1, subsample = 1))
+  b1 <- s1$bestTune
 
-tune_grid <- expand.grid(nrounds = c(200, 300, 400, 500),
-                         eta = c(0.01, 0.05, 0.1, 0.2, 0.3, 0.5),
-                         max_depth = c(2, 3, 4, 5),
-                         gamma = 0,
-                         colsample_bytree = 0.3,
-                         min_child_weight = 1,
-                         subsample = 1)
+  s2 <- fit_xgb(expand.grid(nrounds = b1$nrounds, eta = b1$eta, max_depth = 3:7, gamma = 0,
+                            colsample_bytree = 0.3, min_child_weight = 1:5, subsample = 1))
+  b2 <- s2$bestTune
 
-  XGB1_train  <- caret::train( 
-                        Precio_Total ~., 
-                        data      = train, 
-                        method    = "xgbTree", 
-                        metric    = metrica,  
-                        preProc   = c("center", "scale"),
-                        trControl = control,   
-                        tuneGrid  = tune_grid
-                       )
-tic()
-tune_grid2 <- expand.grid(nrounds = XGB1_train$bestTune$nrounds,
-                          eta = XGB1_train$bestTune$eta,
-                          max_depth = c(3,4,5,6,7),
-                          gamma = 0,
-                          colsample_bytree = 0.3,
-                          min_child_weight = c(1, 2, 3, 4, 5),
-                          subsample = 1)  
-  
- XGB2_train  <- caret::train( 
-                        Precio_Total ~., 
-                        data      = train, 
-                        method    = "xgbTree", 
-                        metric    = metrica,  
-                        preProc   = c("center", "scale"),
-                        trControl = control,   
-                        tuneGrid  = tune_grid2
-                       )  
-  
+  s3 <- fit_xgb(expand.grid(nrounds = b1$nrounds, eta = b1$eta, max_depth = b2$max_depth, gamma = 0,
+                            colsample_bytree = seq(0.1, 0.9, 0.1), min_child_weight = b2$min_child_weight,
+                            subsample = c(0.25, 0.5, 0.75, 1.0)))
+  b3 <- s3$bestTune
 
-tune_grid3 <- expand.grid(nrounds = XGB1_train$bestTune$nrounds,
-                          eta = XGB1_train$bestTune$eta,
-                          max_depth = XGB2_train$bestTune$max_depth,
-                          gamma = 0,
-                          colsample_bytree = seq(0.1, 0.9, 0.1),
-                          min_child_weight = XGB2_train$bestTune$min_child_weight,
-                          subsample = c(0.25, 0.5, 0.75, 1.0 )) 
- 
- XGB3_train  <- caret::train( 
-                        Precio_Total ~., 
-                        data      = train, 
-                        method    = "xgbTree", 
-                        metric    = metrica,  
-                        preProc   = c("center", "scale"),
-                        trControl = control,   
-                        tuneGrid  = tune_grid3
-                       )  
-  
-tune_grid4 <- expand.grid(nrounds = XGB1_train$bestTune$nrounds,
-                          eta = XGB1_train$bestTune$eta,
-                          max_depth = XGB2_train$bestTune$max_depth,
-                          gamma = seq(0, 1, 0.05),
-                          colsample_bytree = XGB3_train$bestTune$colsample_bytree,
-                          min_child_weight = XGB2_train$bestTune$min_child_weight,
-                          subsample = XGB3_train$bestTune$subsample)  
- 
- XGB4_train  <- caret::train( 
-                        Precio_Total ~., 
-                        data      = train, 
-                        method    = "xgbTree", 
-                        metric    = metrica,  
-                        preProc   = c("center", "scale"),
-                        trControl = control,   
-                        tuneGrid  = tune_grid4
-                       )  
+  s4 <- fit_xgb(expand.grid(nrounds = b1$nrounds, eta = b1$eta, max_depth = b2$max_depth,
+                            gamma = seq(0, 1, 0.05), colsample_bytree = b3$colsample_bytree,
+                            min_child_weight = b2$min_child_weight, subsample = b3$subsample))
+  b4 <- s4$bestTune
 
-tune_grid5 <- expand.grid(nrounds = c(200, 300, 400, 500),
-                          eta =  c(0.01, 0.05, 0.1, 0.2, 0.3, 0.5),
-                          max_depth = XGB2_train$bestTune$max_depth,
-                          gamma = XGB4_train$bestTune$gamma,
-                          colsample_bytree =  XGB3_train$bestTune$colsample_bytree,
-                          min_child_weight =  XGB2_train$bestTune$min_child_weight,
-                          subsample = XGB3_train$bestTune$subsample)   
-
- XGB5_train  <- caret::train( 
-                        Precio_Total ~., 
-                        data      = train, 
-                        method    = "xgbTree", 
-                        metric    = metrica,  
-                        preProc   = c("center", "scale"),
-                        trControl = control,   
-                        tuneGrid  = tune_grid5
-                       )  
-
-
-saveRDS(XGB5_train, "modelo_xgb_param.RDS")
-toc()
-}
+  fit_xgb(expand.grid(nrounds = c(200, 300, 400, 500), eta = c(0.01, 0.05, 0.1, 0.2, 0.3, 0.5),
+                      max_depth = b2$max_depth, gamma = b4$gamma, colsample_bytree = b3$colsample_bytree,
+                      min_child_weight = b2$min_child_weight, subsample = b3$subsample))
+})
 ```
 
-
-
-## 3.5 Funciones para sacar resultados de los modelos
-
-
+## 3.5 Helper functions
 
 ```{r}
-mod_glm   <- readRDS("Modelos/modelo_glm.RDS")
-mod_lasso <- readRDS("Modelos/modelo_lasso.RDS")
-mod_knn   <- readRDS("Modelos/modelo_knn.RDS")
-mod_cart  <- readRDS("Modelos/modelo_cart.RDS")
-mod_rf    <- readRDS("Modelos/modelo_rf.RDS")
-mod_svm   <- readRDS("Modelos/modelo_svm.RDS")
-mod_mlp   <- readRDS("Modelos/modelo_mlp.RDS")
-mod_bag   <- readRDS("Modelos/modelo_bag.RDS")
-mod_gbm   <- readRDS("Modelos/modelo_gbm.RDS")
-mod_xgb   <- readRDS("Modelos/modelo_xgb.RDS")
-mod_xgb_param   <- readRDS("Modelos/modelo_xgb.RDS")
-
-```
-
-
-```{r}
-maquetar <- function(x){
+fmt_table <- function(x) {
   ft <- flextable(data = x) %>%
-            fontsize(size = 10, part = "body") %>% 
-            fontsize(size = 12, part = "header")
+    fontsize(size = 10, part = "body") %>%
+    fontsize(size = 12, part = "header")
   ft <- color(ft, color = "orange", part = "header")
-  return(autofit(ft))
+  autofit(ft)
+}
+
+# R², RMSE and MAE on the training and test sets
+model_metrics <- function(model) {
+  score <- function(data) {
+    pred <- predict(model, data, type = "raw")
+    c(R2 = R2(pred, data$Total_price), RMSE = RMSE(pred, data$Total_price), MAE = MAE(pred, data$Total_price))
+  }
+  res <- rbind(Train = score(train), Test = score(test))
+  fmt_table(data.frame(Sample = rownames(res), round(res, 3), row.names = NULL))
+}
+
+# Best tuning configurations from cross-validation
+cv_table <- function(model, name) {
+  fmt_table(model$results %>% arrange(-Rsquared) %>% head(10)) %>%
+    add_header_lines(values = paste(name, "- cross-validation results, sorted by R²"))
 }
 ```
 
-
-## 3.6 Tablas y gráficos de los diferentes modelos
-
-```{r}
-Medidas_Modelo <- function(modelo) {
- 
- #  train      = dummy_cols(train, remove_selected_columns = TRUE)
- #  test       = dummy_cols(test, remove_selected_columns = TRUE)
-  
-  
-  pred.train           <- as.data.frame(predict(modelo, train, type = "raw"))
-  names(pred.train)    <- "Prediccion"
-  pred.train           <- cbind.data.frame(pred.train, Respuesta = train$Precio_Total)
-  R2.train             <- R2(pred.train$Prediccion, pred.train$Respuesta)
-  RMSE.train           <- RMSE(pred.train$Prediccion, pred.train$Respuesta)
-  MAE.train            <- MAE(pred.train$Prediccion, pred.train$Respuesta)
-
-  pred.test            <- as.data.frame(predict(modelo, test, type = "raw"))
-  names(pred.test)     <- "Prediccion"
-  pred.test            <- cbind.data.frame(pred.test, Respuesta = test$Precio_Total)
-  R2.test              <- R2(pred.test$Prediccion, pred.test$Respuesta)
-  RMSE.test            <- RMSE(pred.test$Prediccion, pred.test$Respuesta)
-  MAE.test             <- MAE(pred.test$Prediccion, pred.test$Respuesta)
-  
-  Muestra <- c("Entrenamiento", "Test")
-  R2      <- c(R2.train,  R2.test)
-  RMSE    <- c(RMSE.train,  RMSE.test)
-  MAE     <- c(MAE.train,  MAE.test)
-  
-  resul <- data.frame(Muestra, R2, RMSE, MAE)
-  maquetar(resul)
-}
-```
-
+## 3.6 Results by model
 
 ### 3.6.1 GLM
 
 ```{r}
-maquetar(mod_glm$results %>%  arrange(-Rsquared) %>%  head(10)) %>% 
-           add_header_lines(values = "Resultados entrenamiento del modelo de Regresión Lineal ordenados según valor del R2")
-```
-
-
-```{r}
-Medidas_Modelo(mod_glm)
-```
-
-
-```{r}
+cv_table(mod_glm, "GLM")
+model_metrics(mod_glm)
 plot(mod_glm)
-
-```
-
-```{r}
 plot(varImp(mod_glm))
 ```
 
-
-### 3.6.2 LASSO
-
-```{r}
-maquetar(mod_lasso$results %>% arrange(-Rsquared) %>% head(10)) %>% add_header_lines(values = "Resultados entrenamiento del modelo de Regresión Lineal Lasso ordenados según valor del R2")
-```
-
+### 3.6.2 Lasso
 
 ```{r}
-Medidas_Modelo(mod_lasso)
-```
-
-
-```{r}
+cv_table(mod_lasso, "Lasso")
+model_metrics(mod_lasso)
 plot(mod_lasso)
-
-```
-
-```{r}
 plot(varImp(mod_lasso))
-
 ```
 
-
-### 3.6.3 K-Vecinos
-
-```{r}
-maquetar(mod_knn$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo de K-vecinos ordenados según valor del R2")
-```
-
+### 3.6.3 K-nearest neighbours
 
 ```{r}
-Medidas_Modelo(mod_knn)
-
-```
-
-
-```{r}
+cv_table(mod_knn, "KNN")
+model_metrics(mod_knn)
 plot(mod_knn)
-
-```
-
-
-```{r}
 plot(varImp(mod_knn))
-
 ```
 
 ### 3.6.4 CART
 
 ```{r}
-maquetar(mod_cart$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo CART ordenados según valor del R2")
-```
-
-
-```{r}
-Medidas_Modelo(mod_cart)
-
-```
-
-```{r}
+cv_table(mod_cart, "CART")
+model_metrics(mod_cart)
 plot(mod_cart)
-```
-
-
-```{r}
 plot(varImp(mod_cart))
 ```
 
-### 3.6.5 Random Forest
+### 3.6.5 Random forest
 
 ```{r}
-maquetar(mod_rf$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo Random Forest ordenados según valor del R2")
-```
-
-
-```{r}
-Medidas_Modelo(mod_rf)
-```
-
-```{r}
+cv_table(mod_rf, "Random forest")
+model_metrics(mod_rf)
 plot(mod_rf)
-```
-
-```{r}
 plot(varImp(mod_rf))
 ```
 
-
-### 3.6.6 Máquinas de Vector Soporte
-
-```{r}
-maquetar(mod_svm$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo Máquinas de Vectores Soporte ordenados según valor del R2")
-```
-
+### 3.6.6 Support vector machine
 
 ```{r}
-Medidas_Modelo(mod_svm)
-```
-
-
-```{r}
+cv_table(mod_svm, "SVM")
+model_metrics(mod_svm)
 plot(mod_svm)
-```
-
-```{r}
 plot(varImp(mod_svm))
 ```
 
-### 3.6.7 Perceptrón Multicapa
+### 3.6.7 Multilayer perceptron
 
 ```{r}
-maquetar(mod_mlp$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo Perceptrón Multicapa ordenados según valor del R2")
-```
-
-
-```{r}
-Medidas_Modelo(mod_mlp)
-```
-
-
-```{r}
+cv_table(mod_mlp, "MLP")
+model_metrics(mod_mlp)
 plot(mod_mlp)
-```
-
-```{r}
 plot(varImp(mod_mlp))
 ```
 
 ### 3.6.8 Bagging
 
 ```{r}
-maquetar(mod_bag$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo Bagging ordenados según valor del R2")
-```
-
-```{r}
-Medidas_Modelo(mod_bag)
-```
-
-```{r}
+cv_table(mod_bag, "Bagging")
+model_metrics(mod_bag)
 plot(varImp(mod_bag))
 ```
 
-
-### 3.6.9 Gradient Boosting
-
-```{r}
-maquetar(mod_gbm$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo Xtreme Gradient Boosting ordenados según valor del R2")
-```
+### 3.6.9 Gradient boosting
 
 ```{r}
-Medidas_Modelo(mod_gbm)
-```
-
-
-```{r}
+cv_table(mod_gbm, "GBM")
+model_metrics(mod_gbm)
 plot(mod_gbm)
-```
-
-
-```{r}
 plot(varImp(mod_gbm))
 ```
 
-
-### 3.6.10 Xtreme Gradient Boosting
-
-```{r}
-maquetar(mod_xgb$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo Xtreme Gradient Boosting ordenados según valor del R2")
-```
+### 3.6.10 XGBoost, single grid
 
 ```{r}
-Medidas_Modelo(mod_xgb)
-```
-
-
-```{r}
+cv_table(mod_xgb, "XGBoost")
+model_metrics(mod_xgb)
 plot(mod_xgb)
-```
-
-
-```{r}
 plot(varImp(mod_xgb))
 ```
 
-### 3.6.11 Xtreme Gradient Boosting Parametros
+### 3.6.11 XGBoost, staged tuning
 
 ```{r}
-maquetar(mod_xgb_param$results %>% arrange(-Rsquared) %>% head(10)) %>% 
-  add_header_lines(values = "Resultados entrenamiento del modelo Xtreme Gradient Boosting Parámetros ordenados según valor del R2")
+cv_table(mod_xgb_staged, "XGBoost, staged tuning")
+model_metrics(mod_xgb_staged)
+plot(mod_xgb_staged)
+plot(varImp(mod_xgb_staged))
+```
+
+# 4. Comparing the models
+
+All models except Lasso share the same 10-fold resampling, so their fold-level results can be compared directly (Lasso used bootstrap resampling).
+
+```{r}
+results <- resamples(list(
+  GLM            = mod_glm,
+  CART           = mod_cart,
+  KNN            = mod_knn,
+  MLP            = mod_mlp,
+  SVM            = mod_svm,
+  RF             = mod_rf,
+  Bagging        = mod_bag,
+  GBM            = mod_gbm,
+  XGBoost        = mod_xgb,
+  XGBoost_staged = mod_xgb_staged
+))
+
+summary(results)
 ```
 
 ```{r}
-Medidas_Modelo(mod_xgb_param)
+dotplot(results, scales = list(relation = "free"))
 ```
 
+Pairwise differences between models:
 
 ```{r}
-plot(mod_xgb_param)
+summary(diff(results))
 ```
 
+# 5. Interpretability
+
+The four best models are explained with DALEX: gradient boosting, random forest, XGBoost and XGBoost with staged tuning. All explanations use the test set.
 
 ```{r}
-plot(varImp(mod_xgb_param))
+make_explainer <- function(model, label) {
+  DALEX::explain(model, label = label, data = test, y = test$Total_price, verbose = FALSE)
+}
+
+explainer_gbm        <- make_explainer(mod_gbm, "GBM")
+explainer_rf         <- make_explainer(mod_rf, "RF")
+explainer_xgb        <- make_explainer(mod_xgb, "XGB")
+explainer_xgb_staged <- make_explainer(mod_xgb_staged, "XGB staged")
 ```
 
-# 4. Contrastación y comparación de modelos
+## 5.1 Residuals
 
 ```{r}
-resultados <- resamples(
-    list(
-         GLM = mod_glm,
-         CART = mod_cart, 
-         KNN = mod_knn, 
-         RED_NEURONAL = mod_mlp, 
-         SVM = mod_svm,
-         RF = mod_rf,  
-         BAG = mod_bag,
-         GBM = mod_gbm,
-         XGBoost = mod_xgb,
-         XGBoost_Param = mod_xgb_param
-        )
-    )
-
-summary(resultados)
+plot(model_performance(explainer_gbm), model_performance(explainer_rf),
+     model_performance(explainer_xgb), model_performance(explainer_xgb_staged),
+     geom = "boxplot")
 ```
+
+The residual distributions are similar across the four models, slightly tighter for the random forest.
+
+## 5.2 Permutation variable importance
 
 ```{r}
-dotplot(resultados, scales = list(relation = "free"))
+for (e in list(explainer_gbm, explainer_rf, explainer_xgb, explainer_xgb_staged)) {
+  print(plot(model_parts(e, loss_function = loss_root_mean_square)))
+}
 ```
+
+## 5.3 Accumulated local effects of the most correlated variables
+
+Accumulated local effects (ALE) show how a feature changes the prediction on average. They are preferred over partial dependence when features are strongly correlated, as price per m² and floor area are here.
 
 ```{r}
-diferencias <- diff(resultados)
+profile_all <- function(variable, type) {
+  plot(model_profile(explainer_gbm, variables = variable, type = type),
+       model_profile(explainer_rf, variables = variable, type = type),
+       model_profile(explainer_xgb, variables = variable, type = type),
+       model_profile(explainer_xgb_staged, variables = variable, type = type))
+}
 
-summary(diferencias)
+profile_all("Price_m2", "accumulated")
+profile_all("Area_m2", "accumulated")
 ```
 
-
-# 5. Interpretabilidad
-
-Haremos el estudio de interpretabilidad de 4 modelos que presentan mejores resultados: Gradient Boosting, Random Forest, Xtreme Gradient Boosting, Xtreme Gradient Boosting Parámetros.
-
-Usaremos el conjunto de funciones y capacidades que nos ofrece el paquete DALEX para este análisis.
+## 5.4 Partial dependence of the less correlated variables
 
 ```{r}
-load("./traintest.RData")
-
-explainer_gbm <- DALEX::explain(
-                                 mod_gbm,
-                                 label   = "GBM",
-                                 data    = test,
-                                 y       = test$Precio_Total,
-                                 verbose = FALSE
-                              )
-
-
-explainer_rf <- DALEX::explain(
-                                 mod_rf,
-                                 label   = "RF",
-                                 data    = test,
-                                 y       = test$Precio_Total,
-                                 verbose = FALSE
-                              )
-explainer_xgb <- DALEX::explain(
-                                 mod_xgb,
-                                 label   = "XGB",
-                                 data    = test,
-                                 y       = test$Precio_Total,
-                                 verbose = FALSE
-                              )
-explainer_xgb_param <- DALEX::explain(
-                                 mod_xgb_param,
-                                 label   = "XGB_param",
-                                 data    = test,
-                                 y       = test$Precio_Total,
-                                 verbose = FALSE
-                              )
-
+profile_all("Latitude", "partial")
+profile_all("Longitude", "partial")
+profile_all("Ladder_ratio", "partial")
+profile_all("Building_structure", "partial")
+profile_all("Bathrooms", "partial")
 ```
 
+## 5.5 Model choice
 
-## 5.1 Modelos Performance
+All four models are valid for predicting total price. Gradient boosting or random forest would be the practical choice, as they are faster to train and use fewer resources than the XGBoost variants for a similar error.
 
-```{r}
+# 6. Figures for the README
 
-mp_gbm <- model_performance(explainer_gbm)
-mp_rf <- model_performance(explainer_rf)
-mp_xgb <- model_performance(explainer_xgb)
-mp_xgb_param <- model_performance(explainer_xgb_param)
+Saves the key figures to `figures/` at the repository root.
 
+```{r save-figures}
+fig_dir <- here("figures")
+dir.create(fig_dir, showWarnings = FALSE)
+save_fig <- function(plot, file, width = 8, height = 5) {
+  ggsave(file.path(fig_dir, file), plot, width = width, height = height, dpi = 150, bg = "white")
+}
 
-plot(mp_gbm,mp_rf,mp_xgb,mp_xgb_param,geom = 'boxplot')
-```
-El ajuste del error es similar en los 4 modelos comparados, algo más ajustado en el Random Forest.
+# 1. Leaderboard: cross-validated R² of the best configuration of each model
+all_models <- list(GLM = mod_glm, Lasso = mod_lasso, KNN = mod_knn, CART = mod_cart,
+                   `Random forest` = mod_rf, SVM = mod_svm, MLP = mod_mlp, Bagging = mod_bag,
+                   GBM = mod_gbm, XGBoost = mod_xgb, `XGBoost staged` = mod_xgb_staged)
+leaderboard <- bind_rows(lapply(names(all_models), function(n) {
+  m <- all_models[[n]]
+  best <- merge(m$results, m$bestTune)
+  data.frame(Model = n, R2 = best$Rsquared, RMSE = best$RMSE)
+}))
+p_leader <- ggplot(leaderboard, aes(x = reorder(Model, R2), y = R2)) +
+  geom_col(fill = "#00a862") +
+  geom_text(aes(label = sprintf("%.3f", R2)), hjust = -0.1, size = 3.5) +
+  coord_flip(ylim = c(min(leaderboard$R2) - 0.05, 1.01)) +
+  labs(title = "Cross-validated R² by model", x = NULL, y = "R² (10-fold CV)") +
+  theme_minimal()
+save_fig(p_leader, "leaderboard.png")
 
-## 5.2 Importancia de las Variables
+# 2. Permutation importance of the best model (GBM)
+save_fig(plot(model_parts(explainer_gbm, loss_function = loss_root_mean_square)),
+         "importance-gbm.png")
 
-```{r}
+# 3. Accumulated local effects of price per m² for the four best models
+ale_price <- plot(model_profile(explainer_gbm, variables = "Price_m2", type = "accumulated"),
+                  model_profile(explainer_rf, variables = "Price_m2", type = "accumulated"),
+                  model_profile(explainer_xgb, variables = "Price_m2", type = "accumulated"),
+                  model_profile(explainer_xgb_staged, variables = "Price_m2", type = "accumulated"))
+save_fig(ale_price, "ale-price-m2.png")
 
-vi_gbm <- model_parts(explainer_gbm, loss_function = loss_root_mean_square)
-vi_rf <- model_parts(explainer_rf, loss_function = loss_root_mean_square)
-vi_xgb <- model_parts(explainer_xgb, loss_function = loss_root_mean_square)
-vi_xgb_param <- model_parts(explainer_xgb_param, loss_function = loss_root_mean_square)
+# 4. Residuals of the four best models
+residuals_plot <- plot(model_performance(explainer_gbm), model_performance(explainer_rf),
+                       model_performance(explainer_xgb), model_performance(explainer_xgb_staged),
+                       geom = "boxplot")
+save_fig(residuals_plot, "residuals.png")
 
-plot(vi_gbm)
-plot(vi_rf)
-plot(vi_xgb)
-plot(vi_xgb_param)
-```
-
-
-## 5.3 Efecto acumulado de las variables con más correlación
-
-Los gráficos de efectos locales acumulados (ELA) describe cómo influyen de media las características en la predicción de un modelo. Son especialmente recomendados para variables con alta correlación. Por eso vamos a usarlos con el Precio/m2 y las dimensiones.
-
-```{r}
-ale_gbm <- model_profile(explainer_gbm, variable = "Precio_m2", type = "accumulated")
-ale_rf <- model_profile(explainer_rf, variable = "Precio_m2", type = "accumulated")
-ale_xgb <- model_profile(explainer_xgb, variable = "Precio_m2", type = "accumulated")
-ale_xgb_param <- model_profile(explainer_xgb_param, variable = "Precio_m2", type = "accumulated")
-
-plot(ale_gbm,ale_rf,ale_xgb,ale_xgb_param)
-```
-
-```{r}
-ale_gbm_d <- model_profile(explainer_gbm, variable = "Dimensiones_m2", type = "accumulated")
-ale_rf_d <- model_profile(explainer_rf, variable = "Dimensiones_m2", type = "accumulated")
-ale_xgb_d <- model_profile(explainer_xgb, variable = "Dimensiones_m2", type = "accumulated")
-ale_xgb_param_d <- model_profile(explainer_xgb_param, variable = "Dimensiones_m2", type = "accumulated")
-
-plot(ale_gbm_d,ale_rf_d,ale_xgb_d,ale_xgb_param_d)
-```
-
-## 5.4 Gráficos de efecto parcial de las variables con menor correlación sobre la predicción
-
-```{r}
-pdp_gbm_lat <- model_profile(explainer_gbm, variable = "Latitud", type = "partial")
-pdp_rf_lat <- model_profile(explainer_rf, variable = "Latitud", type = "partial")
-pdp_xgb_lat <- model_profile(explainer_xgb, variable = "Latitud", type = "partial")
-pdp_xgb_param_lat <- model_profile(explainer_xgb_param, variable = "Latitud", type = "partial")
-
-plot(pdp_gbm_lat,pdp_rf_lat,pdp_xgb_lat,pdp_xgb_param_lat)
+# 5. Map of homes by total price band
+p_map <- beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Total_price_band), size = 0.5) +
+  labs(title = "Homes by total price band", color = NULL)
+save_fig(p_map, "map-total-price.png", width = 7, height = 7)
 ```
 
-```{r}
-pdp_gbm_lon <- model_profile(explainer_gbm, variable = "Longitud", type = "partial")
-pdp_rf_lon <- model_profile(explainer_rf, variable = "Longitud", type = "partial")
-pdp_xgb_lon <- model_profile(explainer_xgb, variable = "Longitud", type = "partial")
-pdp_xgb_param_lon <- model_profile(explainer_xgb_param, variable = "Longitud", type = "partial")
-
-plot(pdp_gbm_lon,pdp_rf_lon,pdp_xgb_lon,pdp_xgb_param_lon)
-```
-
-
-```{r}
-pdp_gbm_re <- model_profile(explainer_gbm, variable = "Ratio_escaleras", type = "partial")
-pdp_rf_re <- model_profile(explainer_rf, variable = "Ratio_escaleras", type = "partial")
-pdp_xgb_re <- model_profile(explainer_xgb, variable = "Ratio_escaleras", type = "partial")
-pdp_xgb_param_re <- model_profile(explainer_xgb_param, variable = "Ratio_escaleras", type = "partial")
-
-plot(pdp_gbm_re,pdp_rf_re,pdp_xgb_re,pdp_xgb_param_re)
-```
-
-```{r}
-pdp_gbm_ee <- model_profile(explainer_gbm, variable = "Estructura_edificio", type = "partial")
-pdp_rf_ee <- model_profile(explainer_rf, variable = "Estructura_edificio", type = "partial")
-pdp_xgb_ee <- model_profile(explainer_xgb, variable = "Estructura_edificio", type = "partial")
-pdp_xgb_param_ee <- model_profile(explainer_xgb_param, variable = "Estructura_edificio", type = "partial")
-
-plot(pdp_gbm_ee,pdp_rf_ee,pdp_xgb_ee,pdp_xgb_param_ee)
-```
-
-```{r}
-pdp_gbm_b <- model_profile(explainer_gbm, variable = "Baños", type = "partial")
-pdp_rf_b <- model_profile(explainer_rf, variable = "Baños", type = "partial")
-pdp_xgb_b <- model_profile(explainer_xgb, variable = "Baños", type = "partial")
-pdp_xgb_param_b <- model_profile(explainer_xgb_param, variable = "Baños", type = "partial")
-
-plot(pdp_gbm_b,pdp_rf_b,pdp_xgb_b,pdp_xgb_param_b)
-```
-
-## 5.5 Elección del modelo
-
-Dado que los 4 modelos parecen ser válidos para hacer la predicción del Precio total, me quedaría con Gradient Boosting o Random Forest por su mayor agilidad y menos consumo de recursos.
-
-# 6. Detalles de la sesión
+# 7. Session info
 
 ```{r}
 sessionInfo()
 ```
-
-
-
