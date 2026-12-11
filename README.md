@@ -10,7 +10,7 @@ Predicting the total price of homes in Beijing (2017) with ten regression models
 
 Beijing housing transactions, 2017: location (longitude, latitude), days on market, followers, floor area, rooms, building type and structure, renovation condition, elevator, subway access, ladder ratio, price per m² and total price.
 
-Public source: TODO: link to the original dataset (e.g. the Kaggle "Housing price in Beijing" dataset), not redistributed here.
+Public source: [Housing price in Beijing](https://www.kaggle.com/datasets/ruiqurm/lianjia) on Kaggle; a 7,455-row 2017 subset is used. Not stored here, see [`data/README.md`](data/README.md).
 
 ## What I did
 
@@ -35,7 +35,7 @@ Public source: TODO: link to the original dataset (e.g. the Kaggle "Housing pric
 | Random Forest | TODO | TODO | TODO |
 | Bagging | TODO | TODO | TODO |
 
-Target in the dataset's price units. TODO: add test-set metrics from the rendered report.
+Errors are in units of 10,000 CNY, so an RMSE of 20 is about 200,000 CNY. TODO: add test-set metrics from the rendered report.
 
 **Staged XGBoost tuning**: instead of one large grid, hyperparameters were tuned in stages (number of rounds and learning rate, then tree depth and child weight, then column sampling, then gamma and subsampling).
 
