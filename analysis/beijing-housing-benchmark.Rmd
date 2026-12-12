@@ -20,6 +20,10 @@ The goal is to predict the total price of homes in Beijing (2017) and compare te
 
 **How to run:** imputation results and trained models are cached in `data/` and `models/`. The first run computes and saves them (training every model takes a while); later runs load them from disk. Delete a cached file to recompute it.
 
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, dev.args = list(bg = "white"))
+```
+
 # 0. Libraries
 
 ```{r libraries}
@@ -27,7 +31,6 @@ rm(list = ls())
 suppressPackageStartupMessages({
     library(here)
     library(tictoc)
-    library(flextable)
     library(kableExtra)
     library(missRanger)
     library(doParallel)
@@ -547,6 +550,17 @@ A base map of Beijing is loaded from `data/beijing_map.RData` (a `ggmap` object 
 
 ```{r}
 load(here("data", "beijing_map.RData"), verbose = TRUE)
+
+# The saved map is a ggplot object from an older ggplot2 and no longer draws (it prints NULL).
+# Rebuild it with the current ggplot2 from the map tiles stored inside it.
+tiles <- unclass(beijing)$plot_env$ggmap
+bb <- attr(tiles, "bb")
+class(tiles) <- "raster"
+beijing <- ggplot() +
+  annotation_raster(tiles, xmin = bb$ll.lon, xmax = bb$ur.lon, ymin = bb$ll.lat, ymax = bb$ur.lat) +
+  coord_quickmap(xlim = c(bb$ll.lon, bb$ur.lon), ylim = c(bb$ll.lat, bb$ur.lat), expand = FALSE) +
+  labs(x = "Longitude", y = "Latitude") +
+  theme_minimal()
 ```
 
 #### By total price band
@@ -936,12 +950,9 @@ mod_xgb_staged <- fit_or_load("model_xgb_staged.RDS", function() {
 ## 3.5 Helper functions
 
 ```{r}
-fmt_table <- function(x) {
-  ft <- flextable(data = x) %>%
-    fontsize(size = 10, part = "body") %>%
-    fontsize(size = 12, part = "header")
-  ft <- color(ft, color = "orange", part = "header")
-  autofit(ft)
+# Tables as Markdown so GitHub shows them as text (readable in light and dark mode)
+fmt_table <- function(x, caption = NULL) {
+  knitr::kable(x, digits = 4, caption = caption)
 }
 
 # R², RMSE and MAE on the training and test sets
@@ -956,8 +967,8 @@ model_metrics <- function(model) {
 
 # Best tuning configurations from cross-validation
 cv_table <- function(model, name) {
-  fmt_table(model$results %>% arrange(-Rsquared) %>% head(10)) %>%
-    add_header_lines(values = paste(name, "- cross-validation results, sorted by R²"))
+  fmt_table(model$results %>% arrange(-Rsquared) %>% head(10),
+            caption = paste(name, "- cross-validation results, sorted by R²"))
 }
 ```
 
@@ -1098,7 +1109,7 @@ The four best models are explained with DALEX: gradient boosting, random forest,
 
 ```{r}
 make_explainer <- function(model, label) {
-  DALEX::explain(model, label = label, data = test, y = test$Total_price, verbose = FALSE)
+  DALEX::explain(model, label = label, data = dplyr::select(test, -Total_price), y = test$Total_price, verbose = FALSE)
 }
 
 explainer_gbm        <- make_explainer(mod_gbm, "GBM")

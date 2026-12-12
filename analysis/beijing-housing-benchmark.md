@@ -28,7 +28,8 @@ Patricia Bordonaba
   - [5.4 Partial dependence of the less correlated
     variables](#54-partial-dependence-of-the-less-correlated-variables)
   - [5.5 Model choice](#55-model-choice)
-- [6. Session info](#6-session-info)
+- [6. Figures for the README](#6-figures-for-the-readme)
+- [7. Session info](#7-session-info)
 
 The goal is to predict the total price of homes in Beijing (2017) and
 compare ten regression models under the same cross-validation protocol,
@@ -51,7 +52,6 @@ rm(list = ls())
 suppressPackageStartupMessages({
     library(here)
     library(tictoc)
-    library(flextable)
     library(kableExtra)
     library(missRanger)
     library(doParallel)
@@ -329,7 +329,7 @@ bt_imp <- ggplot(mb_imp, aes(x = Total_price, fill = Building_type)) + geom_dens
 bt_raw / bt_imp
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-125-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-8-1.png)<!-- -->
 
 ## 2.2 Exploring the variables
 
@@ -342,7 +342,7 @@ mb_imp %>%
   labs(x = "Total price (10,000 CNY)")
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-126-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-9-1.png)<!-- -->
 
 ### 2.2.2 Histograms of the continuous variables
 
@@ -365,14 +365,7 @@ h6 <- hist_plot("Ladder_ratio", "Ladder ratio")
 (h1 + h2) / (h3 + h4) / (h5 + h6)
 ```
 
-    ## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
-    ## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
-    ## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
-    ## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
-    ## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
-    ## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-127-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-10-1.png)<!-- -->
 
 Longitude and latitude are concentrated around the centre of Beijing.
 
@@ -384,9 +377,7 @@ Longitude and latitude are concentrated around the centre of Beijing.
 ggplot(mb_imp, aes(x = Total_price, fill = Elevator)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-    ## Warning: Removed 49 rows containing non-finite outside the scale range (`stat_density()`).
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-128-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-11-1.png)<!-- -->
 
 #### Subway
 
@@ -394,9 +385,7 @@ ggplot(mb_imp, aes(x = Total_price, fill = Elevator)) + geom_density(alpha = .3)
 ggplot(mb_imp, aes(x = Total_price, fill = Subway)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-    ## Warning: Removed 49 rows containing non-finite outside the scale range (`stat_density()`).
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-129-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-12-1.png)<!-- -->
 
 #### Building type
 
@@ -404,9 +393,7 @@ ggplot(mb_imp, aes(x = Total_price, fill = Subway)) + geom_density(alpha = .3) +
 ggplot(mb_imp, aes(x = Total_price, fill = Building_type)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-    ## Warning: Removed 49 rows containing non-finite outside the scale range (`stat_density()`).
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-130-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-13-1.png)<!-- -->
 
 #### Renovation condition
 
@@ -414,9 +401,7 @@ ggplot(mb_imp, aes(x = Total_price, fill = Building_type)) + geom_density(alpha 
 ggplot(mb_imp, aes(x = Total_price, fill = Renovation)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-    ## Warning: Removed 49 rows containing non-finite outside the scale range (`stat_density()`).
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-131-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-14-1.png)<!-- -->
 
 #### Building structure
 
@@ -424,9 +409,7 @@ ggplot(mb_imp, aes(x = Total_price, fill = Renovation)) + geom_density(alpha = .
 ggplot(mb_imp, aes(x = Total_price, fill = Building_structure)) + geom_density(alpha = .4) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-    ## Warning: Removed 49 rows containing non-finite outside the scale range (`stat_density()`).
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-132-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-15-1.png)<!-- -->
 
 #### Owned for under five years
 
@@ -434,9 +417,7 @@ ggplot(mb_imp, aes(x = Total_price, fill = Building_structure)) + geom_density(a
 ggplot(mb_imp, aes(x = Total_price, fill = Owned_under_5y)) + geom_density(alpha = .3) + scale_x_continuous(limits = c(0, 1500), expand = c(0, 0)) + theme_minimal()
 ```
 
-    ## Warning: Removed 49 rows containing non-finite outside the scale range (`stat_density()`).
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-133-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-16-1.png)<!-- -->
 
 ### 2.2.4 Total price against the continuous variables
 
@@ -450,9 +431,7 @@ ggplot(mb_imp, aes(x = Total_price, y = Area_m2)) +
   theme_minimal()
 ```
 
-    ## `geom_smooth()` using formula = 'y ~ s(x, bs = "cs")'
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-134-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-17-1.png)<!-- -->
 
 #### Days on market (DOM)
 
@@ -464,9 +443,7 @@ ggplot(mb_imp, aes(x = Total_price, y = DOM)) +
   theme_minimal()
 ```
 
-    ## `geom_smooth()` using formula = 'y ~ s(x, bs = "cs")'
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-135-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-18-1.png)<!-- -->
 
 #### Price per m²
 
@@ -478,9 +455,7 @@ ggplot(mb_imp, aes(x = Total_price, y = Price_m2)) +
   theme_minimal()
 ```
 
-    ## `geom_smooth()` using formula = 'y ~ s(x, bs = "cs")'
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-136-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-19-1.png)<!-- -->
 
 #### Followers
 
@@ -492,9 +467,7 @@ ggplot(mb_imp, aes(x = Total_price, y = Followers)) +
   theme_minimal()
 ```
 
-    ## `geom_smooth()` using formula = 'y ~ s(x, bs = "cs")'
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-137-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-20-1.png)<!-- -->
 
 #### Bedrooms
 
@@ -505,7 +478,7 @@ ggplot(mb_imp, aes(x = Bedrooms, y = Total_price)) +
   theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-138-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-21-1.png)<!-- -->
 
 #### Living rooms
 
@@ -516,7 +489,7 @@ ggplot(mb_imp, aes(x = Living_rooms, y = Total_price)) +
   theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-139-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-22-1.png)<!-- -->
 
 #### Kitchens
 
@@ -527,7 +500,7 @@ ggplot(mb_imp, aes(x = Kitchens, y = Total_price)) +
   theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-140-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-23-1.png)<!-- -->
 
 #### Bathrooms
 
@@ -538,7 +511,7 @@ ggplot(mb_imp, aes(x = Bathrooms, y = Total_price)) +
   theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-141-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-24-1.png)<!-- -->
 
 #### Floors in the building
 
@@ -549,7 +522,7 @@ ggplot(mb_imp, aes(x = Floors, y = Total_price)) +
   theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-142-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-25-1.png)<!-- -->
 
 #### Ladder ratio
 
@@ -563,13 +536,7 @@ ggplot(mb_imp, aes(x = Ladder_ratio, y = Total_price)) +
   scale_y_continuous(limits = c(0, 3000), expand = c(0, 0))
 ```
 
-    ## `geom_smooth()` using formula = 'y ~ s(x, bs = "cs")'
-
-    ## Warning: Removed 10 rows containing non-finite outside the scale range (`stat_smooth()`).
-
-    ## Warning: Removed 10 rows containing missing values or values outside the scale range (`geom_point()`).
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-143-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-26-1.png)<!-- -->
 
 ## 2.3 Correlations
 
@@ -604,7 +571,7 @@ corrplot(correlation_matrix, method = "circle", type = "upper",
          tl.col = "black", tl.srt = 45, tl.cex = 0.8)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-145-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-28-1.png)<!-- -->
 
 The numeric variables most correlated with total price are floor area,
 price per m², number of bedrooms and number of bathrooms.
@@ -635,7 +602,7 @@ mb_imp %>% count(Building_type)
 ggplot(data = mb_imp, aes(x = Building_type, y = Total_price, color = Building_type)) + geom_boxplot() + theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-147-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-30-1.png)<!-- -->
 
 The groups look roughly symmetric. Every group except bungalows has
 extreme values, studied in section 2.4. Box sizes are similar except for
@@ -652,7 +619,7 @@ for (lvl in levels(mb_imp$Building_type)) {
 }
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-148-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-31-1.png)<!-- -->
 
 Group sizes are unequal and one group has fewer than 50 observations, so
 a Shapiro-Wilk test is used:
@@ -716,7 +683,7 @@ mb %>% count(Renovation)
 ggplot(data = mb, aes(x = Renovation, y = Total_price, color = Renovation)) + geom_boxplot() + theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-151-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-34-1.png)<!-- -->
 
 The four groups look symmetric, with extreme values to review. Box sizes
 are similar, so there is no sign of unequal variances.
@@ -730,7 +697,7 @@ for (lvl in levels(mb$Renovation)) {
 }
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-152-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-35-1.png)<!-- -->
 
 Every group has more than 50 observations, so the Kolmogorov-Smirnov
 test with Lilliefors correction is used:
@@ -792,7 +759,7 @@ mb %>% count(Elevator)
 ggplot(data = mb, aes(x = Elevator, y = Total_price, color = Elevator)) + geom_boxplot() + theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-155-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-38-1.png)<!-- -->
 
 Homes with an elevator tend to be more expensive. Box sizes differ,
 which suggests unequal variances.
@@ -806,7 +773,7 @@ for (lvl in levels(mb$Elevator)) {
 }
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-156-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-39-1.png)<!-- -->
 
 ``` r
 by(mb$Total_price, mb$Elevator, lillie.test)
@@ -848,7 +815,7 @@ mb %>% count(Owned_under_5y)
 ggplot(data = mb, aes(x = Owned_under_5y, y = Total_price, color = Owned_under_5y)) + geom_boxplot() + theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-159-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-42-1.png)<!-- -->
 
 Both groups look symmetric, with extreme values to review. Box sizes are
 similar, so there is no sign of unequal variances.
@@ -862,7 +829,7 @@ for (lvl in levels(mb$Owned_under_5y)) {
 }
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-160-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-43-1.png)<!-- -->
 
 ``` r
 by(mb$Total_price, mb$Owned_under_5y, lillie.test)
@@ -904,7 +871,7 @@ mb %>% count(Subway)
 ggplot(data = mb, aes(x = Subway, y = Total_price, color = Subway)) + geom_boxplot() + theme_minimal()
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-163-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-46-1.png)<!-- -->
 
 As with the other variables there are extreme values to review, and box
 sizes differ, which suggests unequal variances.
@@ -918,7 +885,7 @@ for (lvl in levels(mb$Subway)) {
 }
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-164-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-47-1.png)<!-- -->
 
 ``` r
 by(mb$Total_price, mb$Subway, lillie.test)
@@ -1140,6 +1107,19 @@ load(here("data", "beijing_map.RData"), verbose = TRUE)
     ## Loading objects:
     ##   beijing
 
+``` r
+# The saved map is a ggplot object from an older ggplot2 and no longer draws (it prints NULL).
+# Rebuild it with the current ggplot2 from the map tiles stored inside it.
+tiles <- unclass(beijing)$plot_env$ggmap
+bb <- attr(tiles, "bb")
+class(tiles) <- "raster"
+beijing <- ggplot() +
+  annotation_raster(tiles, xmin = bb$ll.lon, xmax = bb$ur.lon, ymin = bb$ll.lat, ymax = bb$ur.lat) +
+  coord_quickmap(xlim = c(bb$ll.lon, bb$ur.lon), ylim = c(bb$ll.lat, bb$ur.lat), expand = FALSE) +
+  labs(x = "Longitude", y = "Latitude") +
+  theme_minimal()
+```
+
 #### By total price band
 
 ``` r
@@ -1163,7 +1143,7 @@ mbOK %>% count(Total_price_band)
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Total_price_band), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-55-1.png)<!-- -->
 
 #### By price per m² band
 
@@ -1188,7 +1168,7 @@ mbOK %>% count(Price_m2_band)
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Price_m2_band), size = 0.8, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-57-1.png)<!-- -->
 
 #### By floor area
 
@@ -1213,7 +1193,7 @@ mbOK %>% count(Area_band)
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Area_band), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-59-1.png)<!-- -->
 
 #### By building type
 
@@ -1221,7 +1201,7 @@ beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Area_band), s
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Building_type), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-60-1.png)<!-- -->
 
 #### By renovation condition
 
@@ -1229,7 +1209,7 @@ beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Building_type
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Renovation), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-61-1.png)<!-- -->
 
 #### By building structure
 
@@ -1237,7 +1217,7 @@ beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Renovation), 
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Building_structure), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-62-1.png)<!-- -->
 
 #### By floors in the building
 
@@ -1262,7 +1242,7 @@ mbOK %>% count(Floors_band)
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Floors_band), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-64-1.png)<!-- -->
 
 #### With and without elevator
 
@@ -1270,7 +1250,7 @@ beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Floors_band),
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Elevator), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-65-1.png)<!-- -->
 
 #### Near a subway station
 
@@ -1278,7 +1258,7 @@ beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Elevator), si
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Subway), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-66-1.png)<!-- -->
 
 #### Owned for under five years
 
@@ -1286,7 +1266,7 @@ beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Subway), size
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Owned_under_5y), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-67-1.png)<!-- -->
 
 #### By days on market
 
@@ -1309,7 +1289,7 @@ mbOK %>% count(DOM_band)
 beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = DOM_band), size = 0.5, alpha = 1)
 ```
 
-    ## NULL
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-69-1.png)<!-- -->
 
 # 3. Modelling
 
@@ -1507,7 +1487,7 @@ mod_cart <- fit_or_load("model_cart.RDS", function() {
 
 ``` r
 mod_rf <- fit_or_load("model_rf.RDS", function() {
-  set.seed(9)
+  set.seed(7)
   caret::train(
     Total_price ~ ., data = train,
     method     = "ranger",
@@ -1539,7 +1519,7 @@ mod_svm <- fit_or_load("model_svm.RDS", function() {
 
 ``` r
 mod_mlp <- fit_or_load("model_mlp.RDS", function() {
-  set.seed(9)
+  set.seed(7)
   caret::train(
     Total_price ~ ., data = train,
     method    = "nnet",
@@ -1562,8 +1542,7 @@ mod_bag <- fit_or_load("model_bag.RDS", function() {
     method    = "treebag",
     metric    = metric,
     preProc   = c("center", "scale"),
-    trControl = control,
-    verbose   = FALSE
+    trControl = control
   )
 })
 ```
@@ -1656,12 +1635,9 @@ mod_xgb_staged <- fit_or_load("model_xgb_staged.RDS", function() {
 ## 3.5 Helper functions
 
 ``` r
-fmt_table <- function(x) {
-  ft <- flextable(data = x) %>%
-    fontsize(size = 10, part = "body") %>%
-    fontsize(size = 12, part = "header")
-  ft <- color(ft, color = "orange", part = "header")
-  autofit(ft)
+# Tables as Markdown so GitHub shows them as text (readable in light and dark mode)
+fmt_table <- function(x, caption = NULL) {
+  knitr::kable(x, digits = 4, caption = caption)
 }
 
 # R², RMSE and MAE on the training and test sets
@@ -1676,8 +1652,8 @@ model_metrics <- function(model) {
 
 # Best tuning configurations from cross-validation
 cv_table <- function(model, name) {
-  fmt_table(model$results %>% arrange(-Rsquared) %>% head(10)) %>%
-    add_header_lines(values = paste(name, "- cross-validation results, sorted by R²"))
+  fmt_table(model$results %>% arrange(-Rsquared) %>% head(10),
+            caption = paste(name, "- cross-validation results, sorted by R²"))
 }
 ```
 
@@ -1689,217 +1665,40 @@ cv_table <- function(model, name) {
 cv_table(mod_glm, "GLM")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+| alpha |  lambda |     RMSE | Rsquared |      MAE | RMSESD | RsquaredSD |  MAESD |
+|------:|--------:|---------:|---------:|---------:|-------:|-----------:|-------:|
+|  1.00 |  2.2169 | 378.5766 |   0.8844 | 336.1166 | 2.5046 |     0.0119 | 1.8593 |
+|  0.55 |  2.2169 | 378.5765 |   0.8839 | 336.1184 | 2.5043 |     0.0122 | 1.8592 |
+|  0.55 |  0.2217 | 378.5763 |   0.8823 | 336.1212 | 2.5040 |     0.0126 | 1.8591 |
+|  1.00 |  0.2217 | 378.5763 |   0.8823 | 336.1214 | 2.5040 |     0.0126 | 1.8591 |
+|  0.10 |  2.2169 | 378.5764 |   0.8823 | 336.1203 | 2.5041 |     0.0125 | 1.8591 |
+|  0.10 |  0.2217 | 378.5763 |   0.8821 | 336.1208 | 2.5040 |     0.0126 | 1.8591 |
+|  1.00 | 22.1690 |  79.5487 |   0.8127 |  57.7082 | 3.4348 |     0.0251 | 1.9933 |
+|  0.55 | 22.1690 |  78.7283 |   0.8021 |  54.3528 | 4.3808 |     0.0271 | 2.0688 |
+|  0.10 | 22.1690 |  79.0310 |   0.7967 |  51.0774 | 5.7185 |     0.0286 | 2.1813 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-203-1.png" alt="" width="1543" />
+GLM - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_glm)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-203-2.png" alt="" width="591" />
+| Sample |    R2 |   RMSE |    MAE |
+|:-------|------:|-------:|-------:|
+| Train  | 0.801 | 78.724 | 54.310 |
+| Test   | 0.792 | 79.155 | 53.707 |
 
 ``` r
 plot(mod_glm)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-203-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-86-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_glm))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-203-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-86-2.png)<!-- -->
 
 ### 3.6.2 Lasso
 
@@ -1907,233 +1706,41 @@ plot(varImp(mod_glm))
 cv_table(mod_lasso, "Lasso")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+| alpha | lambda |    RMSE | Rsquared |     MAE | RMSESD | RsquaredSD |  MAESD |
+|------:|-------:|--------:|---------:|--------:|-------:|-----------:|-------:|
+|     1 | 0.1000 | 59.1685 |   0.8853 | 38.2578 | 1.2660 |     0.0043 | 0.6913 |
+|     1 | 0.0948 | 59.1690 |   0.8853 | 38.2595 | 1.2658 |     0.0043 | 0.6917 |
+|     1 | 0.0896 | 59.1693 |   0.8853 | 38.2607 | 1.2657 |     0.0043 | 0.6920 |
+|     1 | 0.0844 | 59.1695 |   0.8853 | 38.2615 | 1.2656 |     0.0043 | 0.6921 |
+|     1 | 0.0792 | 59.1696 |   0.8853 | 38.2616 | 1.2656 |     0.0043 | 0.6922 |
+|     1 | 0.0010 | 59.1696 |   0.8853 | 38.2616 | 1.2656 |     0.0043 | 0.6921 |
+|     1 | 0.0062 | 59.1696 |   0.8853 | 38.2616 | 1.2656 |     0.0043 | 0.6921 |
+|     1 | 0.0114 | 59.1696 |   0.8853 | 38.2616 | 1.2656 |     0.0043 | 0.6921 |
+|     1 | 0.0166 | 59.1696 |   0.8853 | 38.2616 | 1.2656 |     0.0043 | 0.6921 |
+|     1 | 0.0218 | 59.1696 |   0.8853 | 38.2616 | 1.2656 |     0.0043 | 0.6921 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-204-1.png" alt="" width="1541" />
+Lasso - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_lasso)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-204-2.png" alt="" width="591" />
+| Sample |    R2 |   RMSE |    MAE |
+|:-------|------:|-------:|-------:|
+| Train  | 0.886 | 58.949 | 38.075 |
+| Test   | 0.886 | 58.617 | 37.290 |
 
 ``` r
 plot(mod_lasso)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-204-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-87-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_lasso))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-204-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-87-2.png)<!-- -->
 
 ### 3.6.3 K-nearest neighbours
 
@@ -2141,211 +1748,41 @@ plot(varImp(mod_lasso))
 cv_table(mod_knn, "KNN")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+|   k |    RMSE | Rsquared |     MAE | RMSESD | RsquaredSD |  MAESD |
+|----:|--------:|---------:|--------:|-------:|-----------:|-------:|
+|   7 | 67.8148 |   0.8504 | 45.1062 | 4.6235 |     0.0181 | 2.4368 |
+|   8 | 68.7300 |   0.8466 | 46.0253 | 4.3098 |     0.0172 | 2.1207 |
+|   9 | 69.4761 |   0.8437 | 46.6699 | 4.0290 |     0.0159 | 2.1113 |
+|  10 | 70.3456 |   0.8399 | 47.3994 | 4.2360 |     0.0168 | 2.1532 |
+|  11 | 70.9711 |   0.8371 | 48.0412 | 4.2118 |     0.0170 | 2.1961 |
+|  12 | 71.6887 |   0.8341 | 48.6548 | 4.0038 |     0.0165 | 2.0234 |
+|  13 | 72.1510 |   0.8321 | 49.1962 | 3.8739 |     0.0160 | 2.0156 |
+|  14 | 72.7974 |   0.8294 | 49.7142 | 3.5552 |     0.0145 | 1.8854 |
+|  15 | 73.3001 |   0.8273 | 50.1457 | 3.5914 |     0.0148 | 1.9476 |
+|  16 | 73.9494 |   0.8243 | 50.6632 | 3.6815 |     0.0151 | 2.0971 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-205-1.png" alt="" width="1258" />
+KNN - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_knn)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-205-2.png" alt="" width="591" />
+| Sample |    R2 |   RMSE |    MAE |
+|:-------|------:|-------:|-------:|
+| Train  | 0.898 | 56.182 | 36.693 |
+| Test   | 0.862 | 64.576 | 42.212 |
 
 ``` r
 plot(mod_knn)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-205-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-88-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_knn))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-205-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-88-2.png)<!-- -->
 
 ### 3.6.4 CART
 
@@ -2353,211 +1790,41 @@ plot(varImp(mod_knn))
 cv_table(mod_cart, "CART")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+|   cp |     RMSE | Rsquared |     MAE | RMSESD | RsquaredSD |  MAESD |
+|-----:|---------:|---------:|--------:|-------:|-----------:|-------:|
+| 0.00 |  26.0484 |   0.9774 | 13.2476 | 3.5603 |     0.0061 | 0.8024 |
+| 0.01 |  68.5507 |   0.8453 | 50.1608 | 5.3229 |     0.0234 | 2.6726 |
+| 0.02 |  78.3271 |   0.7981 | 58.4312 | 4.4579 |     0.0251 | 3.6292 |
+| 0.03 |  91.1705 |   0.7269 | 69.1926 | 3.8950 |     0.0276 | 4.4421 |
+| 0.04 | 103.7986 |   0.6466 | 80.2143 | 4.5720 |     0.0313 | 2.9535 |
+| 0.05 | 108.9791 |   0.6106 | 85.1122 | 6.1965 |     0.0404 | 5.0225 |
+| 0.06 | 111.5709 |   0.5923 | 87.0963 | 3.2881 |     0.0256 | 2.8646 |
+| 0.07 | 111.5709 |   0.5923 | 87.0963 | 3.2881 |     0.0256 | 2.8646 |
+| 0.08 | 111.5709 |   0.5923 | 87.0963 | 3.2881 |     0.0256 | 2.8646 |
+| 0.09 | 111.5709 |   0.5923 | 87.0963 | 3.2881 |     0.0256 | 2.8646 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-206-1.png" alt="" width="1309" />
+CART - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_cart)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-206-2.png" alt="" width="591" />
+| Sample |    R2 |   RMSE |    MAE |
+|:-------|------:|-------:|-------:|
+| Train  | 0.989 | 17.911 |  8.999 |
+| Test   | 0.978 | 25.953 | 12.693 |
 
 ``` r
 plot(mod_cart)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-206-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-89-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_cart))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-206-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-89-2.png)<!-- -->
 
 ### 3.6.5 Random forest
 
@@ -2565,219 +1832,39 @@ plot(varImp(mod_cart))
 cv_table(mod_rf, "Random forest")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+| mtry | splitrule  | min.node.size |    RMSE | Rsquared |     MAE | RMSESD | RsquaredSD |  MAESD |
+|-----:|:-----------|--------------:|--------:|---------:|--------:|-------:|-----------:|-------:|
+|   11 | variance   |             5 | 20.5213 |   0.9861 |  8.1006 | 2.9003 |     0.0039 | 0.6590 |
+|   10 | variance   |             5 | 20.9874 |   0.9856 |  8.6211 | 2.8425 |     0.0040 | 0.7537 |
+|    9 | variance   |             5 | 21.8067 |   0.9845 |  9.3066 | 2.7498 |     0.0039 | 0.7311 |
+|    8 | variance   |             5 | 22.9627 |   0.9831 | 10.2904 | 2.6475 |     0.0040 | 0.7520 |
+|   11 | extratrees |             5 | 28.3991 |   0.9743 | 12.6274 | 2.8780 |     0.0054 | 0.9193 |
+|   10 | extratrees |             5 | 29.6635 |   0.9722 | 13.8422 | 2.7527 |     0.0054 | 0.8538 |
+|    9 | extratrees |             5 | 31.0014 |   0.9701 | 15.1617 | 2.6278 |     0.0053 | 0.8513 |
+|    8 | extratrees |             5 | 32.9024 |   0.9670 | 17.0342 | 2.8436 |     0.0058 | 1.0948 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-207-1.png" alt="" width="1763" />
+Random forest - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_rf)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-207-2.png" alt="" width="579" />
+| Sample |    R2 |   RMSE |   MAE |
+|:-------|------:|-------:|------:|
+| Train  | 0.997 |  9.153 | 3.502 |
+| Test   | 0.986 | 20.765 | 7.747 |
 
 ``` r
 plot(mod_rf)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-207-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-90-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_rf))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-207-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-90-2.png)<!-- -->
 
 ### 3.6.6 Support vector machine
 
@@ -2785,169 +1872,37 @@ plot(varImp(mod_rf))
 cv_table(mod_svm, "SVM")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+|   C | sigma |    RMSE | Rsquared |     MAE | RMSESD | RsquaredSD |  MAESD |
+|----:|------:|--------:|---------:|--------:|-------:|-----------:|-------:|
+| 2.0 |  0.10 | 42.5755 |   0.9416 | 21.8116 | 4.1020 |     0.0104 | 1.4463 |
+| 1.5 |  0.10 | 42.8143 |   0.9411 | 21.8713 | 4.0747 |     0.0104 | 1.4790 |
+| 1.0 |  0.10 | 43.4210 |   0.9397 | 22.0796 | 4.1338 |     0.0107 | 1.5027 |
+| 2.0 |  0.01 | 52.9060 |   0.9091 | 26.6475 | 4.2939 |     0.0142 | 1.4705 |
+| 1.5 |  0.01 | 53.3168 |   0.9076 | 26.9480 | 4.2918 |     0.0143 | 1.4387 |
+| 1.0 |  0.01 | 53.6834 |   0.9061 | 27.4747 | 4.2881 |     0.0144 | 1.4275 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-208-1.png" alt="" width="1412" />
+SVM - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_svm)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-208-2.png" alt="" width="591" />
+| Sample |    R2 |   RMSE |    MAE |
+|:-------|------:|-------:|-------:|
+| Train  | 0.960 | 35.514 | 17.957 |
+| Test   | 0.944 | 41.409 | 20.495 |
 
 ``` r
 plot(mod_svm)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-208-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-91-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_svm))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-208-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-91-2.png)<!-- -->
 
 ### 3.6.7 Multilayer perceptron
 
@@ -2955,233 +1910,41 @@ plot(varImp(mod_svm))
 cv_table(mod_mlp, "MLP")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+| size | decay |    RMSE | Rsquared |     MAE | RMSESD | RsquaredSD |  MAESD |
+|-----:|------:|--------:|---------:|--------:|-------:|-----------:|-------:|
+|   10 |  0.10 | 49.4410 |   0.9194 | 30.1074 | 4.6136 |     0.0159 | 3.6845 |
+|   10 |  0.05 | 49.1952 |   0.9193 | 30.5343 | 7.4093 |     0.0260 | 4.6901 |
+|   10 |  0.01 | 50.6782 |   0.9155 | 31.5705 | 4.3930 |     0.0151 | 2.7653 |
+|   10 |  0.50 | 50.9466 |   0.9139 | 31.7121 | 6.9454 |     0.0219 | 5.0570 |
+|    7 |  0.50 | 54.3704 |   0.9024 | 33.8048 | 5.9958 |     0.0218 | 4.4010 |
+|    7 |  0.10 | 54.9145 |   0.9010 | 33.4126 | 5.8505 |     0.0183 | 3.5842 |
+|    7 |  0.05 | 55.0310 |   0.9007 | 34.0582 | 4.1269 |     0.0141 | 2.4261 |
+|    7 |  0.01 | 55.5016 |   0.8989 | 35.0115 | 4.4164 |     0.0147 | 2.7862 |
+|    4 |  0.50 | 55.6033 |   0.8984 | 34.2056 | 5.1057 |     0.0172 | 3.3605 |
+|    4 |  0.01 | 56.7994 |   0.8937 | 35.3721 | 5.3569 |     0.0198 | 3.3685 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-209-1.png" alt="" width="1432" />
+MLP - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_mlp)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-209-2.png" alt="" width="591" />
+| Sample |    R2 |   RMSE |    MAE |
+|:-------|------:|-------:|-------:|
+| Train  | 0.943 | 41.835 | 25.569 |
+| Test   | 0.931 | 45.425 | 26.665 |
 
 ``` r
 plot(mod_mlp)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-209-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-92-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_mlp))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-209-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-92-2.png)<!-- -->
 
 ### 3.6.8 Bagging
 
@@ -3189,79 +1952,26 @@ plot(varImp(mod_mlp))
 cv_table(mod_bag, "Bagging")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+| parameter |    RMSE | Rsquared |     MAE | RMSESD | RsquaredSD |  MAESD |
+|:----------|--------:|---------:|--------:|-------:|-----------:|-------:|
+| none      | 56.3038 |   0.8987 | 39.7329 | 4.4404 |     0.0172 | 1.8472 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-210-1.png" alt="" width="1379" />
+Bagging - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_bag)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-210-2.png" alt="" width="591" />
+| Sample |    R2 |   RMSE |    MAE |
+|:-------|------:|-------:|-------:|
+| Train  | 0.903 | 55.313 | 38.942 |
+| Test   | 0.894 | 56.875 | 40.564 |
 
 ``` r
 plot(varImp(mod_bag))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-210-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-93-1.png)<!-- -->
 
 ### 3.6.9 Gradient boosting
 
@@ -3269,257 +1979,40 @@ plot(varImp(mod_bag))
 cv_table(mod_gbm, "GBM")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+| shrinkage | interaction.depth | n.minobsinnode | n.trees | RMSE | Rsquared | MAE | RMSESD | RsquaredSD | MAESD |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.1 | 13 | 10 | 400 | 19.7143 | 0.9871 | 9.7287 | 2.7974 | 0.0035 | 0.6732 |
+| 0.1 | 13 | 10 | 500 | 19.7103 | 0.9871 | 9.5933 | 2.8232 | 0.0035 | 0.7110 |
+| 0.1 | 13 | 10 | 300 | 19.8086 | 0.9870 | 9.9331 | 2.7597 | 0.0035 | 0.6981 |
+| 0.1 | 12 | 10 | 500 | 20.0852 | 0.9866 | 9.8276 | 2.7071 | 0.0035 | 0.7033 |
+| 0.1 | 11 | 10 | 500 | 20.1354 | 0.9865 | 9.9371 | 2.7103 | 0.0034 | 0.7573 |
+| 0.1 | 12 | 10 | 400 | 20.1543 | 0.9865 | 9.9758 | 2.7033 | 0.0035 | 0.6805 |
+| 0.1 | 12 | 10 | 300 | 20.1858 | 0.9865 | 10.1104 | 2.6523 | 0.0035 | 0.6689 |
+| 0.1 | 11 | 10 | 400 | 20.2742 | 0.9864 | 10.1024 | 2.6258 | 0.0034 | 0.7374 |
+| 0.1 | 11 | 10 | 300 | 20.3870 | 0.9862 | 10.3372 | 2.7997 | 0.0036 | 0.8065 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-211-1.png" alt="" width="2155" />
+GBM - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_gbm)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-211-2.png" alt="" width="579" />
+| Sample |    R2 |   RMSE |   MAE |
+|:-------|------:|-------:|------:|
+| Train  | 0.997 |  9.624 | 5.813 |
+| Test   | 0.986 | 20.458 | 9.410 |
 
 ``` r
 plot(mod_gbm)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-211-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-94-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_gbm))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-211-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-94-2.png)<!-- -->
 
 ### 3.6.10 XGBoost, single grid
 
@@ -3527,387 +2020,41 @@ plot(varImp(mod_gbm))
 cv_table(mod_xgb, "XGBoost")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+| eta | max_depth | gamma | colsample_bytree | min_child_weight | subsample | lambda | alpha | nrounds | RMSE | Rsquared | MAE | RMSESD | RsquaredSD | MAESD |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.3 | 8 | 3 | 1 | 3 | 1.00 | 1 | 0 | 500 | 21.8544 | 0.9840 | 9.3880 | 3.8041 | 0.0055 | 1.0391 |
+| 0.3 | 8 | 1 | 1 | 3 | 1.00 | 1 | 0 | 500 | 22.2610 | 0.9834 | 9.4040 | 3.7872 | 0.0055 | 0.9544 |
+| 0.3 | 6 | 3 | 1 | 2 | 1.00 | 1 | 0 | 500 | 22.3279 | 0.9834 | 10.2047 | 3.4529 | 0.0050 | 0.9442 |
+| 0.3 | 6 | 3 | 1 | 3 | 1.00 | 1 | 0 | 500 | 22.3652 | 0.9834 | 10.2738 | 3.4218 | 0.0048 | 0.9478 |
+| 0.3 | 8 | 3 | 1 | 2 | 1.00 | 1 | 0 | 500 | 22.2730 | 0.9833 | 9.3997 | 3.9555 | 0.0059 | 1.0403 |
+| 0.3 | 6 | 1 | 1 | 2 | 1.00 | 1 | 0 | 500 | 22.5281 | 0.9831 | 10.1705 | 3.3753 | 0.0049 | 0.9179 |
+| 0.3 | 6 | 1 | 1 | 3 | 1.00 | 1 | 0 | 500 | 22.5438 | 0.9831 | 10.3294 | 3.2501 | 0.0047 | 0.8666 |
+| 0.3 | 8 | 1 | 1 | 2 | 1.00 | 1 | 0 | 500 | 22.5371 | 0.9830 | 9.4591 | 3.7593 | 0.0055 | 1.0467 |
+| 0.3 | 8 | 3 | 1 | 2 | 0.75 | 1 | 0 | 500 | 22.6060 | 0.9830 | 9.7454 | 3.2838 | 0.0047 | 0.9706 |
+| 0.3 | 8 | 3 | 1 | 3 | 0.75 | 1 | 0 | 500 | 23.2001 | 0.9820 | 9.9513 | 3.7973 | 0.0055 | 1.0752 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-212-1.png" alt="" width="3023" />
+XGBoost - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_xgb)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-212-2.png" alt="" width="579" />
+| Sample |    R2 |   RMSE |   MAE |
+|:-------|------:|-------:|------:|
+| Train  | 0.999 |  4.186 | 2.129 |
+| Test   | 0.984 | 22.118 | 9.064 |
 
 ``` r
 plot(mod_xgb)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-212-5.png)<!-- -->![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-212-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-95-1.png)<!-- -->![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-95-2.png)<!-- -->
 
 ``` r
 plot(varImp(mod_xgb))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-212-7.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-95-3.png)<!-- -->
 
 ### 3.6.11 XGBoost, staged tuning
 
@@ -3915,387 +2062,41 @@ plot(varImp(mod_xgb))
 cv_table(mod_xgb_staged, "XGBoost, staged tuning")
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
+| eta | max_depth | gamma | colsample_bytree | min_child_weight | subsample | lambda | alpha | nrounds | RMSE | Rsquared | MAE | RMSESD | RsquaredSD | MAESD |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.10 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 500 | 21.7430 | 0.9842 | 10.5814 | 3.3851 | 0.0047 | 1.0228 |
+| 0.10 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 400 | 21.9014 | 0.9840 | 10.8111 | 3.3315 | 0.0047 | 1.0344 |
+| 0.10 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 300 | 22.1364 | 0.9837 | 11.0868 | 3.3060 | 0.0047 | 1.0602 |
+| 0.05 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 500 | 22.1833 | 0.9836 | 11.1040 | 3.0940 | 0.0046 | 0.8182 |
+| 0.20 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 400 | 22.1986 | 0.9835 | 11.1906 | 3.7262 | 0.0055 | 1.0457 |
+| 0.20 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 500 | 22.2161 | 0.9835 | 11.0380 | 3.7559 | 0.0056 | 1.0588 |
+| 0.20 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 300 | 22.2956 | 0.9834 | 11.4049 | 3.6849 | 0.0055 | 1.0485 |
+| 0.30 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 400 | 22.4862 | 0.9832 | 11.5372 | 3.1764 | 0.0046 | 1.1784 |
+| 0.05 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 400 | 22.4713 | 0.9832 | 11.3827 | 3.0678 | 0.0046 | 0.8320 |
+| 0.30 | 4 | 0.5 | 0.9 | 5 | 1 | 1 | 0 | 300 | 22.5053 | 0.9832 | 11.7157 | 3.1312 | 0.0045 | 1.1832 |
 
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-213-1.png" alt="" width="3016" />
+XGBoost, staged tuning - cross-validation results, sorted by R²
 
 ``` r
 model_metrics(mod_xgb_staged)
 ```
 
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-    ## Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, : font family 'Helvetica' not found, will use 'sans' instead
-
-<img src="beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-213-2.png" alt="" width="591" />
+| Sample |    R2 |   RMSE |    MAE |
+|:-------|------:|-------:|-------:|
+| Train  | 0.993 | 14.089 |  7.341 |
+| Test   | 0.982 | 23.389 | 11.114 |
 
 ``` r
 plot(mod_xgb_staged)
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-213-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-96-1.png)<!-- -->
 
 ``` r
 plot(varImp(mod_xgb_staged))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-213-6.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-96-2.png)<!-- -->
 
 # 4. Comparing the models
 
@@ -4370,7 +2171,7 @@ summary(results)
 dotplot(results, scales = list(relation = "free"))
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-215-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-98-1.png)<!-- -->
 
 Pairwise differences between models:
 
@@ -4433,7 +2234,7 @@ test set.
 
 ``` r
 make_explainer <- function(model, label) {
-  DALEX::explain(model, label = label, data = test, y = test$Total_price, verbose = FALSE)
+  DALEX::explain(model, label = label, data = dplyr::select(test, -Total_price), y = test$Total_price, verbose = FALSE)
 }
 
 explainer_gbm        <- make_explainer(mod_gbm, "GBM")
@@ -4450,7 +2251,7 @@ plot(model_performance(explainer_gbm), model_performance(explainer_rf),
      geom = "boxplot")
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-218-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-101-1.png)<!-- -->
 
 The residual distributions are similar across the four models, slightly
 tighter for the random forest.
@@ -4463,7 +2264,7 @@ for (e in list(explainer_gbm, explainer_rf, explainer_xgb, explainer_xgb_staged)
 }
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-219-1.png)<!-- -->![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-219-2.png)<!-- -->![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-219-3.png)<!-- -->![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-219-4.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-102-1.png)<!-- -->![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-102-2.png)<!-- -->![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-102-3.png)<!-- -->![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-102-4.png)<!-- -->
 
 ## 5.3 Accumulated local effects of the most correlated variables
 
@@ -4483,13 +2284,13 @@ profile_all <- function(variable, type) {
 profile_all("Price_m2", "accumulated")
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-220-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-103-1.png)<!-- -->
 
 ``` r
 profile_all("Area_m2", "accumulated")
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-220-2.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-103-2.png)<!-- -->
 
 ## 5.4 Partial dependence of the less correlated variables
 
@@ -4497,38 +2298,31 @@ profile_all("Area_m2", "accumulated")
 profile_all("Latitude", "partial")
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-221-1.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-104-1.png)<!-- -->
 
 ``` r
 profile_all("Longitude", "partial")
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-221-2.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-104-2.png)<!-- -->
 
 ``` r
 profile_all("Ladder_ratio", "partial")
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-221-3.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-104-3.png)<!-- -->
 
 ``` r
 profile_all("Building_structure", "partial")
 ```
 
-    ## 'variable_type' changed to 'categorical' due to lack of numerical variables.
-    ## 'variable_type' changed to 'categorical' due to lack of numerical variables.
-    ## 'variable_type' changed to 'categorical' due to lack of numerical variables.
-    ## 'variable_type' changed to 'categorical' due to lack of numerical variables.
-
-    ## Warning in geom_col(aes_string(y = "`_yhat_`", fill = paste0("`", color, : Ignoring unknown parameters: `size`
-
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-221-4.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-104-4.png)<!-- -->
 
 ``` r
 profile_all("Bathrooms", "partial")
 ```
 
-![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-221-5.png)<!-- -->
+![](beijing-housing-benchmark_files/figure-gfm/unnamed-chunk-104-5.png)<!-- -->
 
 ## 5.5 Model choice
 
@@ -4537,7 +2331,58 @@ or random forest would be the practical choice, as they are faster to
 train and use fewer resources than the XGBoost variants for a similar
 error.
 
-# 6. Session info
+# 6. Figures for the README
+
+Saves the key figures to `figures/` at the repository root.
+
+``` r
+fig_dir <- here("figures")
+dir.create(fig_dir, showWarnings = FALSE)
+save_fig <- function(plot, file, width = 8, height = 5) {
+  ggsave(file.path(fig_dir, file), plot, width = width, height = height, dpi = 150, bg = "white")
+}
+
+# 1. Leaderboard: cross-validated R² of the best configuration of each model
+all_models <- list(GLM = mod_glm, Lasso = mod_lasso, KNN = mod_knn, CART = mod_cart,
+                   `Random forest` = mod_rf, SVM = mod_svm, MLP = mod_mlp, Bagging = mod_bag,
+                   GBM = mod_gbm, XGBoost = mod_xgb, `XGBoost staged` = mod_xgb_staged)
+leaderboard <- bind_rows(lapply(names(all_models), function(n) {
+  m <- all_models[[n]]
+  best <- merge(m$results, m$bestTune)
+  data.frame(Model = n, R2 = best$Rsquared, RMSE = best$RMSE)
+}))
+p_leader <- ggplot(leaderboard, aes(x = reorder(Model, R2), y = R2)) +
+  geom_col(fill = "#00a862") +
+  geom_text(aes(label = sprintf("%.3f", R2)), hjust = -0.1, size = 3.5) +
+  coord_flip(ylim = c(min(leaderboard$R2) - 0.05, 1.01)) +
+  labs(title = "Cross-validated R² by model", x = NULL, y = "R² (10-fold CV)") +
+  theme_minimal()
+save_fig(p_leader, "leaderboard.png")
+
+# 2. Permutation importance of the best model (GBM)
+save_fig(plot(model_parts(explainer_gbm, loss_function = loss_root_mean_square)),
+         "importance-gbm.png")
+
+# 3. Accumulated local effects of price per m² for the four best models
+ale_price <- plot(model_profile(explainer_gbm, variables = "Price_m2", type = "accumulated"),
+                  model_profile(explainer_rf, variables = "Price_m2", type = "accumulated"),
+                  model_profile(explainer_xgb, variables = "Price_m2", type = "accumulated"),
+                  model_profile(explainer_xgb_staged, variables = "Price_m2", type = "accumulated"))
+save_fig(ale_price, "ale-price-m2.png")
+
+# 4. Residuals of the four best models
+residuals_plot <- plot(model_performance(explainer_gbm), model_performance(explainer_rf),
+                       model_performance(explainer_xgb), model_performance(explainer_xgb_staged),
+                       geom = "boxplot")
+save_fig(residuals_plot, "residuals.png")
+
+# 5. Map of homes by total price band
+p_map <- beijing + geom_point(data = mbOK, aes(Longitude, Latitude, color = Total_price_band), size = 0.5) +
+  labs(title = "Homes by total price band", color = NULL)
+save_fig(p_map, "map-total-price.png", width = 7, height = 7)
+```
+
+# 7. Session info
 
 ``` r
 sessionInfo()
