@@ -53,7 +53,7 @@ Total price is approximately price per m² × floor area, and both are predictor
 
 ## Stack
 
-R · caret · xgboost · gbm · ranger · nnet · glmnet · DALEX · missRanger · SmartEDA · ggmap · ggplot2 · flextable
+R · caret · xgboost · gbm · ranger · nnet · glmnet · DALEX · missRanger · SmartEDA · ggmap · ggplot2
 
 ## Reproduce
 
